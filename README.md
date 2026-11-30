@@ -46,6 +46,20 @@ include RecordingStudio::Capabilities::FollowParent.to
 7. Register a Notifications type with `scope: :root` before you call `notify_followers`. Dummy registers `:followed_update`.
 8. Register the followed type and the root type with Recording Studio API so `follow`, `unfollow`, `followers`, and `follows` appear. Do not register `notify_followers`. This gem registers those capability actions in `recording_studio_followable.register_api` before Rails `:finisher_hook`, so they exist when `after_initialize` runs (including Recording Studio MCP catalog `validate!`).
 
+## Admin
+
+Recording Studio Admin is optional. This gem does not depend on it. When the host loads Admin `~> 2.20`, a `to_prepare` block registers a view-only Follows section, screen, and widgets. Nothing in that slice calls `notify_followers`, `ListFollowers`, or `ListFollows`.
+
+On the admin root:
+
+```ruby
+recording_studio_admin_sections do
+  section :follows
+end
+```
+
+The hub shows follows added in the last 7 days, a daily chart for the last 30 days with four dates along the axis, the recordings the most workspaces are watching, and a link to the table. The table lists kept follows, newest first: workspace, followed type and label, and when it was created. Filters are a date range, followed type, and a workspace search. There is no remove action. Every definition uses `blast_radius :site`, so someone who can view the admin root sees follows from every workspace.
+
 ## Named MCP tools
 
 Recording Studio MCP is optional. This gem does not depend on it. When the host loads MCP `~> 0.45.2` (0.45.x, below 0.46), `Api.register!` registers tools only for types that include Followable. The suffix is that type's public snake_case name from its API registration, the same name `RecordingStudioMcp::ToolName` builds.
@@ -253,4 +267,4 @@ Alice (`alice@example.com`), Bob, and Charlie share Client Workspace. Getting St
 
 ## Version
 
-The gem version is `0.10.1`.
+The gem version is `0.11.0`.

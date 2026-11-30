@@ -129,6 +129,14 @@ module RecordingStudioFollowable
       end
     end
 
+    # Optional, same shape as Notifications and Logs. No gemspec dependency.
+    # Hosts turn the section on with `section :follows` on the admin root.
+    initializer "recording_studio_followable.register_admin" do
+      config.to_prepare do
+        RecordingStudioFollowable::Admin.register!
+      end
+    end
+
     # Recording Studio MCP runs catalog validate! from :finisher_hook. Register
     # the API actions before :run_prepare_callbacks. Append tool registration to
     # to_prepare from this initializer so it runs after other engines (Press
