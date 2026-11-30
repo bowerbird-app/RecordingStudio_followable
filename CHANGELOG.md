@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Table of kept follows, newest first. Columns are workspace, followed type and label, and created at. Filters are date range, followed type, and workspace search. View only: no remove action.
 - Every section, screen, and widget uses `blast_radius :site`.
 
+### Changed
+- Development and dummy lockfiles update `websocket-driver` to 0.9.1. Bundler Audit flags 0.8.2.
+
 ### Upgrade notes
 - Bump to `0.11.0`. No Followable migration.
 - Hosts that already load Recording Studio Admin `~> 2.20` turn the section on with `section :follows` inside `recording_studio_admin_sections` on the admin root. Hosts without Admin are unchanged.
