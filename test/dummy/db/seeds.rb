@@ -95,11 +95,20 @@ begin
 
   if Rails.env.development? && ENV["CI"].blank?
     extra_roots = [root_recording, accessible_root_recording]
+    # Day index inside the last 30 days (0 is the oldest). Later pages cluster nearer today.
+    follow_day_indexes = [
+      0, 2, 3, 5, 6, 8, 9, 11, 12, 14,
+      15, 16, 18, 19, 20, 21, 22, 23, 24, 24,
+      25, 25, 26, 26, 27, 27, 28, 28, 29, 29
+    ]
     30.times do |index|
       extra_page = Page.find_or_create_by!(title: "Followed page #{format('%02d', index + 1)}")
       extra_recording = find_or_record_child.call(extra_page, root_recording, folder_recording)
+      day = Date.current - (29 - follow_day_indexes.fetch(index))
+      created_at = Time.zone.local(day.year, day.month, day.day, 9 + (index % 8), (index * 7) % 60)
       extra_roots.each do |follow_root|
-        RecordingStudioFollowable.follow(target: extra_recording, root: follow_root, actor: admin)
+        follow_recording = RecordingStudioFollowable.follow(target: extra_recording, root: follow_root, actor: admin)
+        follow_recording.update_columns(created_at: created_at)
       end
     end
   end

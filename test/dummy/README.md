@@ -42,4 +42,4 @@ Then open the app and sign in with:
 - `/admin/sections/follows` - Admin Follows hub (sign in as `staff@example.com`)
 - `/admin/screens/follows_table` - kept follows, newest first
 
-Sign in as `admin@admin.com`, switch to Client Workspace, follow Getting Started, then ping followers. Alice, Bob, and Charlie share Client Workspace. Getting Started lives in Studio Workspace.
+Sign in as `admin@admin.com`, switch to Client Workspace, follow Getting Started, then ping followers. Alice, Bob, and Charlie share Client Workspace. Getting Started lives in Studio Workspace. In development, 30 extra pages are followed from Studio and Client. Those follows are dated across the last 30 days so the admin chart is not one spike.
