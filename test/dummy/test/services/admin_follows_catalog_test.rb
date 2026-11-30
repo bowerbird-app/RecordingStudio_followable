@@ -34,7 +34,12 @@ class AdminFollowsCatalogTest < ActiveSupport::TestCase
     assert_equal :site, screen.blast_radius
     assert_equal :site, RecordingStudioAdmin.widget_for("widgets.follows.recent").blast_radius
     assert_equal :site, RecordingStudioAdmin.widget_for("widgets.follows.most_followed").blast_radius
-    assert_equal [ "widgets.follows.recent", "widgets.follows.most_followed" ], section.widget_keys
+    assert_equal [
+      "widgets.follows.recent",
+      "widgets.follows.recent_list",
+      "widgets.follows.over_time",
+      "widgets.follows.most_followed"
+    ], section.widget_keys
     refute screen.table.actions.any?
   end
 
@@ -68,6 +73,47 @@ class AdminFollowsCatalogTest < ActiveSupport::TestCase
     refute_includes ranked.map { |recording, _count| recording.id }, @trashed_page.id
   end
 
+  test "recent follows lists the latest kept follows and links to the table" do
+    older = page_under(@studio, "Older page")
+    older_follow = RecordingStudioFollowable.follow(target: older, root: @studio, actor: @admin)
+    older_follow.update_columns(created_at: 2.days.ago)
+    older_follow.reload
+
+    context = table_context
+    widget = RecordingStudioAdmin.widget_for("widgets.follows.recent_list")
+    resolved = widget.resolve(context)
+    texts = resolved.items.map { |item| item[:text] }
+
+    assert_equal :list, resolved.type
+    assert_equal :site, widget.blast_radius
+    assert_equal "/admin/screens/follows_table", resolved.link_to
+    assert_includes texts.first, @kept_page.recordable.title
+    assert_includes texts.first, "Client"
+    refute_includes texts.join, @trashed_page.recordable.title
+    assert_equal "/admin/screens/follows_table", resolved.items.first[:href]
+    labels = RecordingStudioFollowable::Admin::Labels
+    assert_equal labels.followed_when(@kept_follow), resolved.items.first[:trailing]
+    assert_equal labels.followed_when(older_follow), resolved.items.last[:trailing]
+  end
+
+  test "follows over time charts kept daily counts for the last 30 days" do
+    old_page = page_under(@studio, "Old page")
+    old_follow = RecordingStudioFollowable.follow(target: old_page, root: @client, actor: @admin)
+    old_follow.update_columns(created_at: 40.days.ago)
+
+    widget = RecordingStudioAdmin.widget_for("widgets.follows.over_time")
+    resolved = widget.resolve(table_context)
+    data = resolved.series.first[:data]
+
+    assert_equal :chart, resolved.type
+    assert_equal :area, resolved.chart_type
+    assert_equal :site, widget.blast_radius
+    assert_equal RecordingStudioFollowable::Admin::Timeline::CHART_DAYS, data.size
+    assert_equal 1, data.sum { |point| point[:y] }
+    assert_includes resolved.link_to, "/admin/screens/follows_table"
+    assert_includes resolved.link_to, "start_date="
+  end
+
   test "catalog does not call notify_followers" do
     guard_notification_services do
       catalog = RecordingStudioFollowable::Admin::Catalog
@@ -75,10 +121,20 @@ class AdminFollowsCatalogTest < ActiveSupport::TestCase
       catalog.added_recently.load
       catalog.most_followed
       catalog.followed_type_choices
+      RecordingStudioFollowable::Admin::Timeline.latest_items("/admin/screens/follows_table")
+      RecordingStudioFollowable::Admin::Timeline.daily_series
     end
   end
 
   private
+
+  def table_context
+    Class.new do
+      def admin_screen_path(key)
+        "/admin/screens/#{key}"
+      end
+    end.new
+  end
 
   def user(email)
     found = User.find_or_create_by!(email: email) do |record|

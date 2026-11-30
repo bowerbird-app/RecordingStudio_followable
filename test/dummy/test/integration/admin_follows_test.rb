@@ -36,10 +36,16 @@ class AdminFollowsTest < ActionDispatch::IntegrationTest
       assert_includes response.body, "New follows"
       assert_includes response.body, "Most followed"
 
+      bodies = [response.body]
       widget_paths(response.body).each do |path|
         get path
         assert_response :success
+        bodies << response.body
       end
+      rendered = bodies.join
+      assert_includes rendered, "Recent follows"
+      assert_includes rendered, "Follows over time"
+      assert_includes rendered, @kept.recordable.title
 
       get "/admin/screens/follows_table"
       assert_response :success

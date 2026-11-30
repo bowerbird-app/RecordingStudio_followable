@@ -21,8 +21,16 @@ class AdminRegistrationTest < Minitest::Test
     assert screen
     assert_equal :site, section.blast_radius
     assert_equal :site, screen.blast_radius
-    assert_equal :site, RecordingStudioAdmin.widget_for("widgets.follows.recent").blast_radius
-    assert_equal :site, RecordingStudioAdmin.widget_for("widgets.follows.most_followed").blast_radius
+    %w[
+      widgets.follows.recent
+      widgets.follows.recent_list
+      widgets.follows.over_time
+      widgets.follows.most_followed
+    ].each do |key|
+      widget = RecordingStudioAdmin.widget_for(key)
+      assert widget, key
+      assert_equal :site, widget.blast_radius
+    end
   end
 
   def without_admin
