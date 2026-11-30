@@ -7,6 +7,7 @@ end
 RecordingStudio.configure do |config|
   config.recordable_types = [
     "Workspace",
+    "AdminRoot",
     "Folder",
     "Page",
     "RecordingStudioFollowable::Follow",

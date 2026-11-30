@@ -24,7 +24,8 @@ admin = ensure_user.call("admin@admin.com")
 alice = ensure_user.call("alice@example.com")
 bob = ensure_user.call("bob@example.com")
 charlie = ensure_user.call("charlie@example.com")
-[admin, alice, bob, charlie].each(&:confirm_for_password_sign_in!)
+staff = ensure_user.call("staff@example.com")
+[admin, alice, bob, charlie, staff].each(&:confirm_for_password_sign_in!)
 
 workspace = Workspace.find_or_create_by!(name: "Studio Workspace")
 accessible_workspace = Workspace.find_or_create_by!(name: "Client Workspace")
@@ -78,6 +79,20 @@ begin
   )
   raise studio_view.error if studio_view.failure?
 
+  admin_root = AdminRoot.find_or_create_by!(name: "Site")
+  admin_root_recording = RecordingStudio.create_root_recording!(admin_root, actor: admin)
+  if RecordingStudioAccessible::AccessGrantList.rows_for(admin_root_recording).none?
+    owner = RecordingStudioAccessible.bootstrap_owner_access!(recording: admin_root_recording, actor: admin)
+    raise owner.error if owner.failure?
+  end
+  staff_grant = RecordingStudioAccessible.grant_access(
+    recording: admin_root_recording,
+    actor: staff,
+    role: :view,
+    manager_actor: admin
+  )
+  raise staff_grant.error if staff_grant.failure?
+
   if Rails.env.development? && ENV["CI"].blank?
     extra_roots = [root_recording, accessible_root_recording]
     30.times do |index|
@@ -93,6 +108,7 @@ ensure
 end
 
 puts "Seeded: admin@admin.com / Password"
+puts "Seeded: staff@example.com / Password"
 puts "Seeded: alice@example.com, bob@example.com, charlie@example.com / Password"
 puts "Seeded: Workspace '#{workspace.name}' with root recording ##{root_recording.id}"
 puts "Seeded: Workspace '#{accessible_workspace.name}' with root recording ##{accessible_root_recording.id}"

@@ -11,6 +11,7 @@ This Rails app exists to prove `recording_studio_followable` boots in a host app
 - Mounted `RecordingStudio::Engine` route behavior inside a host app
 - Follow and unfollow a page from the open workspace
 - List follows and ping followers into the Notifications inbox
+- Recording Studio Admin at `/admin`, with the Follows section for a staff grant on the admin root
 
 ## Quick start
 
@@ -27,6 +28,7 @@ Then open the app and sign in with:
 
 - Email: `admin@admin.com`
 - Password: `Password`
+- Staff admin: `staff@example.com` / `Password` (grant on the admin root; open `/admin/sections/follows`)
 
 ## Useful routes
 
@@ -37,5 +39,7 @@ Then open the app and sign in with:
 - `/recording_studio_followable/follows` - engine Following page for the open workspace (divided `FlatPack::List` plus `PaginationInfinite`)
 - `/pages` - pages in the open workspace
 - `/notifications` - inbox from Recording Studio Notifications
+- `/admin/sections/follows` - Admin Follows hub (sign in as `staff@example.com`)
+- `/admin/screens/follows_table` - kept follows, newest first
 
 Sign in as `admin@admin.com`, switch to Client Workspace, follow Getting Started, then ping followers. Alice, Bob, and Charlie share Client Workspace. Getting Started lives in Studio Workspace.

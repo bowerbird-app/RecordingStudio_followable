@@ -23,6 +23,7 @@ require "recording_studio_followable/services/notify_followers"
 require "recording_studio_followable/capabilities/followable"
 require "recording_studio_followable/capabilities/follow_parent"
 require "recording_studio_followable/api"
+require "recording_studio_followable/admin"
 
 module RecordingStudioFollowable
   class << self

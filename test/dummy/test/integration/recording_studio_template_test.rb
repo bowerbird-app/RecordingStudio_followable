@@ -12,9 +12,11 @@ class RecordingStudioTemplateTest < ActiveSupport::TestCase
 
   test "dummy app validates recordable declarations" do
     assert RecordingStudio.validate_recordable_declarations!
-    refute RecordingStudioApi.const_defined?(:AdminApi, false)
-    refute_includes RecordingStudio.configuration.recordable_types, "RecordingStudioApi::AdminApi"
-    assert_equal [ "Workspace", "RecordingStudioUser::People" ], RecordingStudio.root_recordable_types
+    assert RecordingStudioApi.const_defined?(:AdminApi, false)
+    assert_includes RecordingStudio.configuration.recordable_types, "RecordingStudioApi::AdminApi"
+    assert_includes RecordingStudio.configuration.recordable_types, "AdminRoot"
+    assert_equal [ "AdminRoot", "RecordingStudioUser::People", "Workspace" ],
+                 RecordingStudio.root_recordable_types.sort
     assert_equal [ "Workspace", "Folder" ], RecordingStudio.allowed_parent_types_for("Page")
     assert_equal [ "Workspace" ], RecordingStudio.allowed_parent_types_for("RecordingStudioFollowable::Follow")
   end

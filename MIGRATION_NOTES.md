@@ -1,5 +1,11 @@
 # Development notes
 
+## Host upgrade to 0.11.0
+
+No Followable migration. The gemspec does not depend on Recording Studio Admin.
+
+When the host loads Admin `~> 2.20`, this gem registers a view-only Follows section, screen, and widgets from `recording_studio_followable.register_admin` in `to_prepare`. Turn it on with `section :follows` inside `recording_studio_admin_sections` on the admin root. The hub and table use `blast_radius :site` and Admin's built-in Flatpack rendering. They read kept Follow recordings and do not call `notify_followers`.
+
 ## Host upgrade to 0.10.3
 
 No Followable migration.

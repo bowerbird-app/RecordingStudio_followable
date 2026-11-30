@@ -1,4 +1,7 @@
 Rails.application.routes.draw do
+  recording_studio_admin_for :admin, at: "/admin"
+  mount RecordingStudioAccessible::Engine, at: "/admin/access"
+
   devise_for :users
 
   scope module: "recording_studio_user/auth", path: "users" do

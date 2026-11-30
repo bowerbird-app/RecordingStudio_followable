@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-11-30
+
+### Added
+- Optional Recording Studio Admin Follows section for Admin `~> 2.20`. It registers from `to_prepare` only when `RecordingStudioAdmin` is loaded. No new runtime gemspec dependency.
+- Hub: follows added in the last 7 days (linked to the table), the recordings the most workspaces are watching, and a link to the full table.
+- Table of kept follows, newest first. Columns are workspace, followed type and label, and created at. Filters are date range, followed type, and workspace search. View only: no remove action.
+- Every section, screen, and widget uses `blast_radius :site`.
+
+### Upgrade notes
+- Bump to `0.11.0`. No Followable migration.
+- Hosts that already load Recording Studio Admin `~> 2.20` turn the section on with `section :follows` inside `recording_studio_admin_sections` on the admin root. Hosts without Admin are unchanged.
+- The screens read kept Follow recordings. They do not call `notify_followers`.
+
 ## [0.10.3] - 2026-11-23
 
 ### Fixed

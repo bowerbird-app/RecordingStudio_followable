@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 if defined?(RecordingStudioApi)
+  RecordingStudioApi.configure do |config|
+    config.admin_root_recordable_type_names = [ "AdminRoot" ]
+  end
+
   RecordingStudioApi.register_recordable_type_api(
     "Page",
     serializer: ->(page, **) { { title: page.title } },
@@ -14,4 +18,23 @@ if defined?(RecordingStudioApi)
     output_keys: %i[name],
     operations: %i[index show]
   )
+end
+
+# API registers AdminApi when an admin root type is configured. If core complains
+# that AdminApi is listed without a declaration, declare it only in that case.
+Rails.application.config.to_prepare do
+  next unless defined?(RecordingStudioApi::Engine)
+
+  names = RecordingStudioApi::Engine.admin_root_recordable_type_names
+  next if names.empty?
+
+  begin
+    RecordingStudioApi::AdminApi.declare_recordable!
+    RecordingStudioApi::Engine.register_recordable_types!
+  rescue RecordingStudio::MissingRecordableDeclaration
+    raise if RecordingStudioApi::Engine.admin_root_recordable_type_names.empty?
+
+    RecordingStudioApi::AdminApi.declare_recordable!
+    RecordingStudioApi::Engine.register_recordable_types!
+  end
 end
