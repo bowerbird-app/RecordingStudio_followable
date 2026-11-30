@@ -2,16 +2,11 @@
 
 module RecordingStudioFollowable
   module Admin
-    # Latest kept follows and daily counts for the hub widgets.
+    # Daily counts for the follows-over-time chart.
     module Timeline
-      LATEST_LIMIT = 5
       CHART_DAYS = 30
 
       module_function
-
-      def latest_items(table_path)
-        latest_follows.map { |recording| list_item(recording, table_path) }
-      end
 
       def daily_series
         RecordingStudioAdmin::AdminActivityLogsSupport.date_series(
@@ -24,18 +19,6 @@ module RecordingStudioFollowable
       def chart_table_query
         bounds = chart_bounds
         "start_date=#{bounds.begin.to_date.iso8601}&end_date=#{bounds.end.to_date.iso8601}"
-      end
-
-      def latest_follows
-        Catalog.kept_follows.limit(LATEST_LIMIT)
-      end
-
-      def list_item(recording, table_path)
-        {
-          text: "#{Catalog.workspace_label(recording)} · #{Catalog.followed_label_for(recording)}",
-          trailing: Labels.followed_when(recording),
-          href: table_path
-        }
       end
 
       def chart_relation

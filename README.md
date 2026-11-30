@@ -58,7 +58,7 @@ recording_studio_admin_sections do
 end
 ```
 
-The hub shows follows added in the last 7 days, the latest kept follows, a daily chart for the last 30 days, the recordings the most workspaces are watching, and a link to the table. The table lists kept follows, newest first: workspace, followed type and label, and when it was created. Filters are a date range, followed type, and a workspace search. There is no remove action. Every definition uses `blast_radius :site`, so someone who can view the admin root sees follows from every workspace.
+The hub shows follows added in the last 7 days, a daily chart for the last 30 days, the recordings the most workspaces are watching, and a link to the table. The table lists kept follows, newest first: workspace, followed type and label, and when it was created. Filters are a date range, followed type, and a workspace search. There is no remove action. Every definition uses `blast_radius :site`, so someone who can view the admin root sees follows from every workspace.
 
 ## Named MCP tools
 

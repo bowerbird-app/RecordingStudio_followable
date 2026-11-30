@@ -15,17 +15,6 @@ module RecordingStudioFollowable
       link_label "Open the table"
     end
 
-    LatestFollowsWidget = RecordingStudioAdmin::Widget.new(LATEST_FOLLOWS_WIDGET_KEY, blast_radius: :site) do
-      type :list
-      title "Recent follows"
-      info "The latest kept follows."
-      hide_change
-      hide_period
-      items { |context| Timeline.latest_items(context.admin_screen_path(SCREEN_KEY)) }
-      link_to { |context| context.admin_screen_path(SCREEN_KEY) }
-      link_label "Open the table"
-    end
-
     FollowsOverTimeWidget = RecordingStudioAdmin::Widget.new(OVER_TIME_WIDGET_KEY, blast_radius: :site) do
       type :chart
       title "Follows over time"

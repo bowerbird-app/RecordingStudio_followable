@@ -43,9 +43,8 @@ class AdminFollowsTest < ActionDispatch::IntegrationTest
         bodies << response.body
       end
       rendered = bodies.join
-      assert_includes rendered, "Recent follows"
       assert_includes rendered, "Follows over time"
-      assert_includes rendered, @kept.recordable.title
+      refute_includes rendered, "Recent follows"
 
       get "/admin/screens/follows_table"
       assert_response :success

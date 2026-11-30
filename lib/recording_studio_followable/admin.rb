@@ -6,7 +6,6 @@ module RecordingStudioFollowable
     SECTION_KEY = "follows"
     SCREEN_KEY = "follows_table"
     RECENT_WIDGET_KEY = "widgets.follows.recent"
-    LATEST_FOLLOWS_WIDGET_KEY = "widgets.follows.recent_list"
     OVER_TIME_WIDGET_KEY = "widgets.follows.over_time"
     MOST_FOLLOWED_WIDGET_KEY = "widgets.follows.most_followed"
 
@@ -22,7 +21,7 @@ module RecordingStudioFollowable
     end
 
     def register_widgets
-      [RecentFollowsWidget, LatestFollowsWidget, FollowsOverTimeWidget, MostFollowedWidget].each do |widget|
+      [RecentFollowsWidget, FollowsOverTimeWidget, MostFollowedWidget].each do |widget|
         RecordingStudioAdmin.register_widget(widget)
       end
     end

@@ -23,7 +23,6 @@ class AdminRegistrationTest < Minitest::Test
     assert_equal :site, screen.blast_radius
     %w[
       widgets.follows.recent
-      widgets.follows.recent_list
       widgets.follows.over_time
       widgets.follows.most_followed
     ].each do |key|

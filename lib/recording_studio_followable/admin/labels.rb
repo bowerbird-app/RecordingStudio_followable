@@ -30,10 +30,6 @@ module RecordingStudioFollowable
         declaration&.label.presence || type_name.to_s.demodulize.titleize
       end
 
-      def followed_when(recording)
-        recording.created_at.in_time_zone.strftime("%b %-d")
-      end
-
       def recordable_name(recordable)
         return if recordable.nil?
         return recordable.title if recordable.respond_to?(:title) && recordable.title.present?
