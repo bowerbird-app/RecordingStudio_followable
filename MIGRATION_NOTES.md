@@ -1,5 +1,11 @@
 # Development notes
 
+## Host upgrade to 0.12.0
+
+No Followable migration.
+
+An empty Following list renders `FlatPack::EmptyState`. `follows_empty_state` renders that panel on a host page. Both use `config.empty_state_title` (default "You haven't followed anything yet.") and optional `config.empty_state_description`. The locale key `recording_studio_followable.follows.empty` is gone. Move a translated override to `empty_state_title`.
+
 ## Host upgrade to 0.11.0
 
 No Followable migration. The gemspec does not depend on Recording Studio Admin.

@@ -36,7 +36,7 @@ Then open the app and sign in with:
 - `/recording_studio` - redirects to `/` while the mounted Recording Studio engine stays available under that prefix for non-root routes
 - `/users/sign_in` - Devise sign-in page
 - `/up` - Rails health check
-- `/recording_studio_followable/follows` - engine Following page for the open workspace (divided `FlatPack::List` plus `PaginationInfinite`)
+- `/recording_studio_followable/follows` - engine Following page for the open workspace (divided `FlatPack::List` plus `PaginationInfinite`). An empty list uses `FlatPack::EmptyState`
 - `/pages` - pages in the open workspace
 - `/notifications` - inbox from Recording Studio Notifications
 - `/admin/sections/follows` - Admin Follows hub (sign in as `staff@example.com`)
