@@ -24,6 +24,7 @@ module RecordingStudioFollowable
       hide_period
       chart_type :area
       series { |_context| [{ name: "Follows", data: Timeline.daily_series }] }
+      chart_options { |_context| Timeline.axis_options }
       link_to { |context| "#{context.admin_screen_path(SCREEN_KEY)}?#{Timeline.chart_table_query}" }
       link_label "Open the table"
     end

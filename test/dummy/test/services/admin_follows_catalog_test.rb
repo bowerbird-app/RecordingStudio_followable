@@ -86,6 +86,12 @@ class AdminFollowsCatalogTest < ActiveSupport::TestCase
     assert_equal :site, widget.blast_radius
     assert_equal RecordingStudioFollowable::Admin::Timeline::CHART_DAYS, data.size
     assert_equal 1, data.sum { |point| point[:y] }
+    visible_dates = rendered_date_labels(resolved)
+    assert_equal 4, visible_dates.size
+    assert_equal data.first[:x], visible_dates.first
+    assert_equal data.last[:x], visible_dates.last
+    assert_nil rendered_chart_options(resolved).dig(:xaxis, :tickAmount)
+    assert_equal data.map { |point| point[:x] }, resolved.series.first[:data].map { |point| point[:x] }
     assert_includes resolved.link_to, "/admin/screens/follows_table"
     assert_includes resolved.link_to, "start_date="
   end
@@ -102,6 +108,18 @@ class AdminFollowsCatalogTest < ActiveSupport::TestCase
   end
 
   private
+
+  def rendered_date_labels(resolved)
+    rendered_chart_options(resolved).dig(:xaxis, :overwriteCategories).reject(&:empty?)
+  end
+
+  def rendered_chart_options(resolved)
+    RecordingStudioAdmin::Widgets::Presenter.chart_render_options(
+      resolved.chart_type,
+      resolved.series,
+      chart_options: resolved.chart_options
+    )
+  end
 
   def table_context
     Class.new do
