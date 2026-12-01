@@ -12,6 +12,8 @@ RecordingStudioFollowable.configure do |config|
   # Empty list. The title defaults to "You haven't followed anything yet."
   # config.empty_state_title = "You haven't followed any press centers yet."
   # config.empty_state_description = "Open a press center and hit Follow."
+  # config.empty_state_icon = :bell
+  # config.empty_state_icon = false
   # Optional Follow and Following look. Defaults are style :default and style :secondary.
   # config.button = { follow: { style: :primary } }
   # Audience action Accessible uses to decide a signed-out visitor can see the target.

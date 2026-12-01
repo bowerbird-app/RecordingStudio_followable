@@ -6,7 +6,8 @@ module RecordingStudioFollowable
       config = RecordingStudioFollowable.configuration
       render FlatPack::EmptyState::Component.new(
         title: config.empty_state_title,
-        description: config.empty_state_description
+        description: config.empty_state_description,
+        icon: config.empty_state_icon
       )
     end
   end

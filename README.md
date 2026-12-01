@@ -166,10 +166,13 @@ When the open workspace follows nothing, the Following page renders `FlatPack::E
 
 `config.empty_state_title` defaults to "You haven't followed anything yet." `config.empty_state_description` is optional. Leave it unset and there is no second line. A blank title is rejected. A blank description clears the second line. `nil` for the title restores the default.
 
+`config.empty_state_icon` defaults to `bookmark`, a Flatpack icon. Set another icon name, or `nil` or `false`, to change or hide it.
+
 ```ruby
 RecordingStudioFollowable.configure do |config|
   config.empty_state_title = "You haven't followed any press centers yet."
   config.empty_state_description = "Open a press center and hit Follow."
+  config.empty_state_icon = :bell
 end
 ```
 

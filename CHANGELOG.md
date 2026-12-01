@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - `config.empty_state_title` and optional `config.empty_state_description` for the empty Following list. The title defaults to "You haven't followed anything yet." `follows_empty_state` renders the same panel on a host page.
+- `config.empty_state_icon` defaults to `bookmark`. Set another Flatpack icon name, or `nil` or `false` to hide it.
 
 ### Changed
 - An empty Following list renders `FlatPack::EmptyState` instead of a `FlatPack::Text` line. The locale key `recording_studio_followable.follows.empty` is gone.
@@ -18,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Upgrade notes
 - Bump to `0.12.0`. No Followable migration.
 - Set `config.empty_state_title`, and `config.empty_state_description` when you want a second line. A host that overrode `recording_studio_followable.follows.empty` should move that sentence to `empty_state_title`.
+- The empty list shows a bookmark icon. Set `config.empty_state_icon` to another icon name, or to `nil` or `false` to hide it.
 
 ## [0.11.0] - 2026-11-30
 

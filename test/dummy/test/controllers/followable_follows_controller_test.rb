@@ -4,6 +4,10 @@ require "test_helper"
 require "devise/test/integration_helpers"
 
 class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
+  EMPTY_STATE_ICON_MARK = {
+    bookmark: "M17.593 3.322",
+    bell: "M14.857 17.082"
+  }.freeze
   include Devise::Test::IntegrationHelpers
 
   setup do
@@ -28,6 +32,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     RecordingStudioFollowable.configuration.button = nil
     RecordingStudioFollowable.configuration.empty_state_title = nil
     RecordingStudioFollowable.configuration.empty_state_description = nil
+    RecordingStudioFollowable.configuration.empty_state_icon = :bookmark
   end
 
   test "html follow of a trashed page is refused" do
@@ -239,6 +244,24 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_empty_state title, description: description
   end
 
+  test "empty state icon can be replaced or hidden" do
+    private_root = RecordingStudio.root_recording_for(Workspace.find_by!(name: "Private Workspace"))
+    switch_to_workspace(private_root)
+    RecordingStudioFollowable.configuration.empty_state_icon = :bell
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_empty_state "You haven't followed anything yet.", icon: :bell
+
+    RecordingStudioFollowable.configuration.empty_state_icon = false
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_empty_state "You haven't followed anything yet.", icon: nil
+  end
+
   test "unauthorized html index redirects with an alert" do
     sign_in @stranger
     Current.actor = @stranger
@@ -304,12 +327,18 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     switch_to_workspace(@client)
   end
 
-  def assert_empty_state(title, description: nil)
+  def assert_empty_state(title, description: nil, icon: :bookmark)
     assert_select ".fp-empty-state h3", text: title
     if description
       assert_select ".fp-empty-state p", text: description
     else
       assert_select ".fp-empty-state p", count: 0
+    end
+    if icon
+      assert_select ".fp-empty-state svg", count: 1
+      assert_includes response.body, EMPTY_STATE_ICON_MARK.fetch(icon)
+    else
+      assert_select ".fp-empty-state svg", count: 0
     end
   end
 

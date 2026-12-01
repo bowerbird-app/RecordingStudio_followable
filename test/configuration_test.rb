@@ -38,6 +38,7 @@ class ConfigurationTest < Minitest::Test
     assert_equal 25, configuration.page_size
     assert_equal "You haven't followed anything yet.", configuration.empty_state_title
     assert_nil configuration.empty_state_description
+    assert_equal :bookmark, configuration.empty_state_icon
     assert_instance_of RecordingStudio::Hooks, configuration.hooks
   end
 
@@ -164,5 +165,37 @@ class ConfigurationTest < Minitest::Test
   def test_empty_state_copy_must_be_text
     assert_raises(ArgumentError) { @configuration.empty_state_title = 1 }
     assert_raises(ArgumentError) { @configuration.empty_state_description = :follow }
+  end
+
+  def test_empty_state_icon_defaults_to_bookmark
+    assert_equal :bookmark, RecordingStudioFollowable::Configuration.new.empty_state_icon
+  end
+
+  def test_empty_state_icon_accepts_a_host_override
+    @configuration.empty_state_icon = "bell"
+    assert_equal :bell, @configuration.empty_state_icon
+
+    @configuration.merge!(empty_state_icon: :star)
+    assert_equal :star, @configuration.empty_state_icon
+  end
+
+  def test_empty_state_icon_nil_or_false_hides_it
+    @configuration.empty_state_icon = :bell
+    @configuration.empty_state_icon = nil
+    assert_nil @configuration.empty_state_icon
+
+    @configuration.empty_state_icon = false
+    assert_nil @configuration.empty_state_icon
+
+    @configuration.empty_state_icon = "  "
+    assert_nil @configuration.empty_state_icon
+  end
+
+  def test_empty_state_icon_must_be_a_name
+    error = assert_raises(ArgumentError) { @configuration.empty_state_icon = "not an icon" }
+
+    assert_includes error.message, "empty_state_icon must be an icon name"
+    assert_raises(ArgumentError) { @configuration.empty_state_icon = 1 }
+    assert_equal :bookmark, @configuration.empty_state_icon
   end
 end

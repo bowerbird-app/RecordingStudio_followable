@@ -4,7 +4,7 @@
 
 No Followable migration.
 
-An empty Following list renders `FlatPack::EmptyState`. `follows_empty_state` renders that panel on a host page. Both use `config.empty_state_title` (default "You haven't followed anything yet.") and optional `config.empty_state_description`. The locale key `recording_studio_followable.follows.empty` is gone. Move a translated override to `empty_state_title`.
+An empty Following list renders `FlatPack::EmptyState`. `follows_empty_state` renders that panel on a host page. Both use `config.empty_state_title` (default "You haven't followed anything yet."), optional `config.empty_state_description`, and `config.empty_state_icon` (default `bookmark`). Set the icon to `nil` or `false` to hide it. The locale key `recording_studio_followable.follows.empty` is gone. Move a translated override to `empty_state_title`.
 
 ## Host upgrade to 0.11.0
 

@@ -162,6 +162,7 @@ class InstallGeneratorTest < Minitest::Test
     assert_includes install_guide, "config.current_root"
     assert_includes install_guide, "config.page_size"
     assert_includes install_guide, "config.empty_state_title"
+    assert_includes install_guide, "config.empty_state_icon"
     assert_includes install_guide, "follows_empty_state"
     refute_includes install_guide, "RecordingStudio v3"
   end
