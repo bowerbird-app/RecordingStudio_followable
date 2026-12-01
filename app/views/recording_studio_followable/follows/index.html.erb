@@ -5,10 +5,7 @@
   ) %>
 
   <% if @follows.blank? %>
-    <%= render FlatPack::Text::Component.new(
-      text: t("recording_studio_followable.follows.empty"),
-      size: :sm
-    ) %>
+    <%= follows_empty_state %>
   <% else %>
     <%= render "recording_studio_followable/follows/rows", follows: @follows, next_cursor: @next_cursor %>
   <% end %>

@@ -7,7 +7,6 @@ en:
     follows:
       unauthorized: You cannot change that follow.
       title: Following
-      empty: Nothing on the list yet. Open a page and hit Follow.
     sign_in:
       title: Follow this page
       subtitle: We'll email you a code.

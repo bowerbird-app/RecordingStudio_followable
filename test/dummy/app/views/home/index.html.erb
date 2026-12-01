@@ -63,7 +63,7 @@
 
       <% card.body do %>
         <% if @follows.blank? %>
-          <p class="text-sm leading-6">Nothing on the list yet. Follow a page to fill it.</p>
+          <%= follows_empty_state %>
         <% else %>
           <ul class="space-y-3 text-sm leading-6">
             <% @follows.each do |follow_recording| %>

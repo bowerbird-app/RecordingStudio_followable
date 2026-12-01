@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioFollowableTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.11.0", ::RecordingStudioFollowable::VERSION
+    assert_equal "0.12.0", ::RecordingStudioFollowable::VERSION
   end
 
   def test_engine_exists
@@ -298,6 +298,8 @@ class RecordingStudioFollowableTest < Minitest::Test
     refute_includes view_source, 'title: "Followable"'
     assert_includes view_source, 'title: "Keep an eye on a page"'
     assert_includes view_source, "follow_button("
+    assert_includes view_source, "follows_empty_state"
+    refute_includes view_source, "Nothing on the list yet"
     assert_includes view_source, "FlatPack::Card::Component"
     assert_includes view_source, "dummy_page_nav"
     refute_includes view_source, 'title: "Template Demo"'
@@ -311,6 +313,8 @@ class RecordingStudioFollowableTest < Minitest::Test
     refute File.exist?(File.expand_path("dummy/app/views/follows/index.html.erb", __dir__))
     refute File.exist?(File.expand_path("dummy/app/controllers/follows_controller.rb", __dir__))
     assert_includes view_source, "recording_studio_followable.follows.title"
+    assert_includes view_source, "follows_empty_state"
+    refute_includes view_source, "FlatPack::Text::Component"
     refute_includes view_source, "Pages this workspace is watching."
     rows = File.read(File.expand_path("../app/views/recording_studio_followable/follows/_rows.html.erb", __dir__))
     assert_includes rows, "follow_target_url("

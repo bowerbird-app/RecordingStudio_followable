@@ -4,6 +4,10 @@ require "test_helper"
 require "devise/test/integration_helpers"
 
 class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
+  EMPTY_STATE_ICON_MARK = {
+    bookmark: "M17.593 3.322",
+    bell: "M14.857 17.082"
+  }.freeze
   include Devise::Test::IntegrationHelpers
 
   setup do
@@ -26,6 +30,9 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
   teardown do
     Current.actor = nil
     RecordingStudioFollowable.configuration.button = nil
+    RecordingStudioFollowable.configuration.empty_state_title = nil
+    RecordingStudioFollowable.configuration.empty_state_description = nil
+    RecordingStudioFollowable.configuration.empty_state_icon = :bookmark
   end
 
   test "html follow of a trashed page is refused" do
@@ -195,6 +202,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Unfollow"
     assert_includes response.body, "flat-pack-list-divided"
     refute_includes response.body, "Pages this workspace is watching."
+    refute_includes response.body, "fp-empty-state"
     assert_equal 1, response.body.scan(/<h1[\s>]/i).length
   end
 
@@ -205,8 +213,53 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     get recording_studio_followable.follows_path
 
     assert_response :success
-    assert_includes response.body, I18n.t("recording_studio_followable.follows.empty")
+    assert_empty_state "You haven't followed anything yet."
+    refute_includes response.body, "Nothing on the list yet"
     refute_includes response.body, "flat-pack--pagination-infinite"
+
+    get "/"
+
+    assert_response :success
+    assert_empty_state "You haven't followed anything yet."
+    refute_includes response.body, "Nothing on the list yet"
+  end
+
+  test "home and the following page share the host empty state copy" do
+    title = "You haven't followed any press centers yet."
+    description = "Open a press center and hit Follow."
+    RecordingStudioFollowable.configuration.empty_state_title = title
+    RecordingStudioFollowable.configuration.empty_state_description = description
+    private_root = RecordingStudio.root_recording_for(Workspace.find_by!(name: "Private Workspace"))
+    switch_to_workspace(private_root)
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_empty_state title, description: description
+    assert_select ".fp-empty-state h3", text: "You haven't followed anything yet.", count: 0
+
+    get "/"
+
+    assert_response :success
+    assert_empty_state title, description: description
+  end
+
+  test "empty state icon can be replaced or hidden" do
+    private_root = RecordingStudio.root_recording_for(Workspace.find_by!(name: "Private Workspace"))
+    switch_to_workspace(private_root)
+    RecordingStudioFollowable.configuration.empty_state_icon = :bell
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_empty_state "You haven't followed anything yet.", icon: :bell
+
+    RecordingStudioFollowable.configuration.empty_state_icon = false
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_empty_state "You haven't followed anything yet.", icon: nil
   end
 
   test "unauthorized html index redirects with an alert" do
@@ -272,6 +325,21 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
 
   def switch_to_client_workspace
     switch_to_workspace(@client)
+  end
+
+  def assert_empty_state(title, description: nil, icon: :bookmark)
+    assert_select ".fp-empty-state h3", text: title
+    if description
+      assert_select ".fp-empty-state p", text: description
+    else
+      assert_select ".fp-empty-state p", count: 0
+    end
+    if icon
+      assert_select ".fp-empty-state svg", count: 1
+      assert_includes response.body, EMPTY_STATE_ICON_MARK.fetch(icon)
+    else
+      assert_select ".fp-empty-state svg", count: 0
+    end
   end
 
   def switch_to_workspace(root)
