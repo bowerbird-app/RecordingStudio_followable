@@ -1,0 +1,25 @@
+<%= render FlatPack::List::Component.new(divider: true, data: { pagination_content: true }) do %>
+  <% follows.each do |follow_recording| %>
+    <% title = follower_row_label(follow_recording) %>
+    <% url = follower_row_url(follow_recording) %>
+    <%= render FlatPack::List::Item.new(align: :center) do |item| %>
+      <% item.with_title do %>
+        <% if url.present? %>
+          <%= render FlatPack::Link::Component.new(href: url) do %>
+            <%= title %>
+          <% end %>
+        <% else %>
+          <%= title %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+<% if next_cursor.present? %>
+  <%= render FlatPack::PaginationInfinite::Component.new(
+    url: follows_path(tab: "followers", cursor: next_cursor),
+    has_more: true,
+    loading_variant: :inline,
+    insert_mode: :append
+  ) %>
+<% end %>

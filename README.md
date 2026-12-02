@@ -42,7 +42,7 @@ include RecordingStudio::Capabilities::FollowParent.to
 ```
 
 5. Let Accessible `:view` on the follow root create and trash Follows. Dummy `authorize_write` treats Follow creates as `:view`. Trashable on Follow also uses `:view`.
-6. Mount the engine (`generate recording_studio_followable:install` does this). Then render `follow_button(recording)` on a host page. The helper uses the current root and actor, and the button updates in place over Turbo. Without JavaScript it redirects back. The Following page is `GET` on the mount's `/follows`. Set `config.current_root` to the open workspace (dummy uses `current_root_recording`). `follow_target_url(recording)` is the path for a followed item. It uses `polymorphic_path` on the recordable. Set `config.followed_url` when the host path is different. `config.page_size` (default 25) is the Following page slice. `FlatPack::PaginationInfinite` fetches the next slice as you scroll. See Button look to change the style, icon, or label. An empty list renders `FlatPack::EmptyState`. See Empty list.
+6. Mount the engine (`generate recording_studio_followable:install` does this). Then render `follow_button(recording)` on a host page. The helper uses the current root and actor, and the button updates in place over Turbo. Without JavaScript it redirects back. The follows page is `GET` on the mount's `/follows`. It has two tabs, Following and Followers. Following is what the open workspace follows. Followers is who follows the recording from `config.followers_recording` (the open workspace by default). Set `config.followers_tab = false` to keep the page as Following only. Set `config.current_root` to the open workspace (dummy uses `current_root_recording`). `follow_target_url(recording)` is the path for a followed item. It uses `polymorphic_path` on the recordable. Set `config.followed_url` when the host path is different. `config.page_size` (default 25) is the slice for either tab. `FlatPack::PaginationInfinite` fetches the next slice as you scroll. See Button look to change the style, icon, or label. An empty list renders `FlatPack::EmptyState`. See Empty list and Followers tab.
 7. Register a Notifications type with `scope: :root` before you call `notify_followers`. Dummy registers `:followed_update`.
 8. Register the followed type and the root type with Recording Studio API so `follow`, `unfollow`, `followers`, and `follows` appear. Do not register `notify_followers`. This gem registers those capability actions in `recording_studio_followable.register_api` before Rails `:finisher_hook`, so they exist when `after_initialize` runs (including Recording Studio MCP catalog `validate!`).
 
@@ -121,11 +121,12 @@ RecordingStudioFollowable.unfollow(target: page_recording, root: workspace_recor
 RecordingStudioFollowable.follows(root: workspace_recording, actor: current_user)
 RecordingStudioFollowable.follows(root: workspace_recording, actor: current_user, limit: 25, cursor: next_cursor)
 RecordingStudioFollowable.followers(recording: page_recording, actor: current_user)
+RecordingStudioFollowable.followers(recording: page_recording, actor: current_user, limit: 25, cursor: next_cursor)
 ```
 
 `target` and `root` can be a Recording Studio recording or the recordable it wraps. The Follow always sits under the root, like a list. Follow and unfollow are idempotent. One kept Follow exists per root and target.
 
-Without `limit`, `follows` returns the full relation, newest first (`created_at`, then `id`). With `limit`, it returns a `FollowsPage` of that slice plus `next_cursor` for the next keyset page.
+Without `limit` or `cursor`, `follows` and `followers` return the full relation, newest first (`created_at`, then `id`). Pass `limit`, or `cursor`, and the method returns a `FollowsPage` of that slice plus `next_cursor` for the next keyset page. A cursor with no limit uses `config.page_size`.
 
 The actor needs Accessible `:view` on the follow root to create, list, or remove Follows. Listing a recording's followers also needs `:view` on that recording. Listing follows needs `:view` on the follow root.
 
@@ -175,6 +176,22 @@ RecordingStudioFollowable.configure do |config|
   config.empty_state_icon = :bell
 end
 ```
+
+## Followers tab
+
+`/follows?tab=followers` lists kept Follows whose target is `config.followers_recording`. The default is the open workspace from `config.current_root`. Rows are read only. The title is the following workspace's name. The link is that workspace's page when Rails can build it. Otherwise the row is plain text. An empty list uses `FlatPack::EmptyState`, `config.followers_empty_state_title` (default "Nobody is following yet."), and `config.empty_state_icon`.
+
+A press center host points the tab at the press center and names each row from the workspace that follows it:
+
+```ruby
+RecordingStudioFollowable.configure do |config|
+  config.followers_recording = ->(controller) { controller.current_press_center_recording }
+  config.follower_label = ->(follow_recording) { follow_recording.root_recording.recordable.name }
+  config.follower_url = ->(follow_recording) { workspace_path(follow_recording.root_recording.recordable) }
+end
+```
+
+`config.followers_tab = false` hides the tab. `/follows` stays the Following list.
 
 ## Signed-out follow
 
@@ -276,11 +293,11 @@ Dummy screenshots from this version:
 - Home: one title and `follow_button` for Getting Started, using the default look
 - A page show uses `follow: { style: :ghost, label: "Watch" }` and `following: { style: :ghost, label: "Watching" }`
 - Following dropdown: Unfollow with `minus-circle`
-- `/recording_studio_followable/follows`: engine Following page, one divided `FlatPack::List`, titles link, each row uses `follow_button`, `PaginationInfinite` as you scroll. An empty list uses `FlatPack::EmptyState` and the default empty-list copy
+- `/recording_studio_followable/follows`: Following and Followers tabs. Following is a divided `FlatPack::List`, titles link, each row uses `follow_button`, `PaginationInfinite` as you scroll. Followers is the same list shape without Unfollow. An empty list uses `FlatPack::EmptyState`
 - `/notifications`: inbox from Recording Studio Notifications
 
 Alice (`alice@example.com`), Bob, and Charlie share Client Workspace. Getting Started lives in Studio Workspace.
 
 ## Version
 
-The gem version is `0.12.0`.
+The gem version is `0.13.0`.

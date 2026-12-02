@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioFollowableTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.12.0", ::RecordingStudioFollowable::VERSION
+    assert_equal "0.13.0", ::RecordingStudioFollowable::VERSION
   end
 
   def test_engine_exists
@@ -322,6 +322,16 @@ class RecordingStudioFollowableTest < Minitest::Test
     assert_includes rows, "FlatPack::List::Component.new(divider: true"
     assert_includes rows, "FlatPack::List::Item"
     assert_includes rows, "FlatPack::PaginationInfinite::Component"
+    follower_rows = File.read(
+      File.expand_path("../app/views/recording_studio_followable/follows/_follower_rows.html.erb", __dir__)
+    )
+    assert_includes view_source, "FlatPack::SegmentedButtons::Component"
+    assert_includes view_source, "followers_empty_state"
+    assert_includes follower_rows, "FlatPack::List::Component.new(divider: true"
+    assert_includes follower_rows, "FlatPack::Link::Component"
+    assert_includes follower_rows, "FlatPack::PaginationInfinite::Component"
+    assert_includes follower_rows, 'tab: "followers"'
+    refute_includes follower_rows, "follow_button"
   end
 
   def test_dummy_does_not_ship_template_starter_docs

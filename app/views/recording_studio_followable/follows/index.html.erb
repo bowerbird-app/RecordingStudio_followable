@@ -1,11 +1,39 @@
 <div class="flex w-full flex-col gap-6">
-  <%= render FlatPack::PageTitle::Component.new(
-    title: t("recording_studio_followable.follows.title"),
-    variant: :h1
-  ) %>
+  <% if followers_page? %>
+    <%= render FlatPack::PageTitle::Component.new(
+      title: t("recording_studio_followable.follows.followers_title"),
+      variant: :h1
+    ) %>
+  <% else %>
+    <%= render FlatPack::PageTitle::Component.new(
+      title: t("recording_studio_followable.follows.title"),
+      variant: :h1
+    ) %>
+  <% end %>
+
+  <% if show_followers_tab? %>
+    <%= render FlatPack::SegmentedButtons::Component.new(class: "self-start") do |group| %>
+      <% group.button(
+        text: t("recording_studio_followable.follows.tab_following"),
+        href: follows_path,
+        selected: !followers_page?
+      ) %>
+      <% group.button(
+        text: t("recording_studio_followable.follows.tab_followers"),
+        href: follows_path(tab: "followers"),
+        selected: followers_page?
+      ) %>
+    <% end %>
+  <% end %>
 
   <% if @follows.blank? %>
-    <%= follows_empty_state %>
+    <% if followers_page? %>
+      <%= followers_empty_state %>
+    <% else %>
+      <%= follows_empty_state %>
+    <% end %>
+  <% elsif followers_page? %>
+    <%= render "recording_studio_followable/follows/follower_rows", follows: @follows, next_cursor: @next_cursor %>
   <% else %>
     <%= render "recording_studio_followable/follows/rows", follows: @follows, next_cursor: @next_cursor %>
   <% end %>

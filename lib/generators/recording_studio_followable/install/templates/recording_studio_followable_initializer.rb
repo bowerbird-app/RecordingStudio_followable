@@ -9,6 +9,12 @@ RecordingStudioFollowable.configure do |config|
   #   controller.current_root_recording if controller.respond_to?(:current_root_recording)
   # }
   # config.page_size = 25
+  # Followers tab on /follows. Default recording is the open workspace.
+  # config.followers_tab = false
+  # config.followers_recording = ->(controller) { controller.current_press_center_recording }
+  # config.follower_label = ->(follow_recording) { follow_recording.root_recording.recordable.name }
+  # config.follower_url = ->(follow_recording) { workspace_path(follow_recording.root_recording.recordable) }
+  # config.followers_empty_state_title = "Nobody is following yet."
   # Empty list. The title defaults to "You haven't followed anything yet."
   # config.empty_state_title = "You haven't followed any press centers yet."
   # config.empty_state_description = "Open a press center and hit Follow."

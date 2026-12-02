@@ -130,10 +130,72 @@ class FollowableServicesTest < ActiveSupport::TestCase
   test "followers lists follow recordings for a target" do
     RecordingStudioFollowable.follow(target: @page_recording, root: @client, actor: @alice)
     RecordingStudioFollowable.follow(target: @page_recording, root: @studio, actor: @admin)
+    other = record_page("Other")
+    other_follow = RecordingStudioFollowable.follow(target: other, root: @client, actor: @alice)
 
     ids = RecordingStudioFollowable.followers(recording: @page_recording, actor: @admin).map(&:root_recording_id)
     assert_includes ids, @client.id
     assert_includes ids, @studio.id
+    refute_includes RecordingStudioFollowable.followers(recording: @page_recording, actor: @admin).map(&:id), other_follow.id
+    assert_kind_of ActiveRecord::Relation, RecordingStudioFollowable.followers(recording: @page_recording, actor: @admin)
+  end
+
+  test "followers with limit returns a newest-first page and a cursor for the rest" do
+    oldest = followed_by("Oldest", at: 3.days.ago)
+    middle = followed_by("Middle", at: 2.days.ago)
+    newest = followed_by("Newest", at: 1.day.ago)
+
+    first = RecordingStudioFollowable.followers(recording: @page_recording, actor: @admin, limit: 2)
+    rest = RecordingStudioFollowable.followers(
+      recording: @page_recording,
+      actor: @admin,
+      limit: 2,
+      cursor: first.next_cursor
+    )
+
+    assert_equal [newest.id, middle.id], first.records.map(&:id)
+    assert first.next_cursor.present?
+    assert_equal [oldest.id], rest.records.map(&:id)
+    assert_nil rest.next_cursor
+  end
+
+  test "followers with only a cursor returns a page" do
+    3.times { |index| followed_by("Cursor #{index}", at: index.hours.ago) }
+    RecordingStudioFollowable.configuration.page_size = 2
+    first = RecordingStudioFollowable.followers(recording: @page_recording, actor: @admin, limit: 2)
+    page = RecordingStudioFollowable.followers(
+      recording: @page_recording,
+      actor: @admin,
+      cursor: first.next_cursor
+    )
+
+    assert_instance_of RecordingStudioFollowable::FollowsPage, page
+    assert_equal 1, page.records.size
+    assert_nil page.next_cursor
+  ensure
+    RecordingStudioFollowable.configuration.page_size = RecordingStudioFollowable::Configuration::DEFAULT_PAGE_SIZE
+  end
+
+  test "followers skips a trashed follow" do
+    kept = followed_by("Kept")
+    trashed = followed_by("Trashed")
+    RecordingStudioTrashable.void_recording!(trashed)
+
+    ids = RecordingStudioFollowable.followers(recording: @page_recording, actor: @admin).map(&:id)
+    assert_includes ids, kept.id
+    refute_includes ids, trashed.id
+  end
+
+  test "a followers page does not query once per following root" do
+    4.times { |index| followed_by("Fan #{index}", at: index.minutes.ago) }
+    page = RecordingStudioFollowable.followers(recording: @page_recording, actor: @admin, limit: 10)
+
+    queries = sql_count do
+      page.records.each { |follow| follow.root_recording.recordable.name }
+    end
+
+    assert_equal 0, queries
+    assert_equal 4, page.records.size
   end
 
   test "follows with limit returns a page and a cursor for the rest" do
@@ -410,6 +472,38 @@ class FollowableServicesTest < ActiveSupport::TestCase
       @alice,
       params
     )
+  end
+
+  def followed_by(name, target: @page_recording, at: Time.current)
+    root = RecordingStudio.create_root_recording!(
+      Workspace.create!(name: "#{name} #{SecureRandom.hex(2)}"),
+      actor: @admin
+    )
+    bootstrap(root, @admin)
+    follow = RecordingStudioFollowable.follow(target: target, root: root, actor: @admin)
+    follow.update_columns(created_at: at)
+    follow
+  end
+
+  def record_page(title)
+    page = Page.create!(title: "#{title} #{SecureRandom.hex(4)}")
+    RecordingStudio.record!(
+      action: "created",
+      recordable: page,
+      root_recording: @studio,
+      parent_recording: @studio
+    ).recording
+  end
+
+  def sql_count
+    queries = 0
+    callback = lambda do |*, payload|
+      queries += 1 unless payload[:name] == "SCHEMA" || payload[:cached]
+    end
+    ActiveRecord::Base.uncached do
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { yield }
+    end
+    queries
   end
 
   def users(email)

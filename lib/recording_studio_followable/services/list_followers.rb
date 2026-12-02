@@ -7,14 +7,23 @@ module RecordingStudioFollowable
         new(...).call
       end
 
-      def initialize(recording:, actor:)
+      def initialize(recording:, actor:, limit: nil, cursor: nil)
         @recording = RecordingIdentity.recording_for(recording)
         @actor = actor
+        @limit = limit
+        @cursor = cursor
       end
 
       def call
         Authorization.assert_view!(actor: @actor, recording: @recording)
-        FollowQuery.for_target(@recording)
+        return FollowQuery.for_target(@recording) if @limit.blank? && @cursor.blank?
+
+        records, next_cursor = FollowQuery.page_for_target(
+          @recording,
+          limit: @limit.presence || RecordingStudioFollowable.configuration.page_size,
+          cursor: @cursor
+        )
+        FollowsPage.new(records: records, next_cursor: next_cursor)
       end
     end
   end

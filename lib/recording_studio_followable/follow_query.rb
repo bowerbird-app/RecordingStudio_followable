@@ -22,17 +22,17 @@ module RecordingStudioFollowable
     end
 
     def page_for_root(root, limit:, cursor: nil)
-      scope = after_cursor(for_root(root), cursor)
-      records = scope.limit(limit + 1).to_a
-      has_more = records.size > limit
-      records = records.first(limit)
-      next_cursor = has_more ? encode_cursor(records.last) : nil
-      [records, next_cursor]
+      page(for_root(root), limit: limit, cursor: cursor)
     end
 
     def for_target(target)
       kept_follow_recordings.where(recordable_id: follow_ids_for(target))
+                            .preload(root_recording: :recordable)
                             .order(created_at: :desc, id: :desc)
+    end
+
+    def page_for_target(target, limit:, cursor: nil)
+      page(for_target(target), limit: limit, cursor: cursor)
     end
 
     def follow_ids_for(target)
@@ -52,6 +52,14 @@ module RecordingStudioFollowable
       [Time.iso8601(stamp), id]
     rescue ArgumentError
       nil
+    end
+
+    def page(scope, limit:, cursor: nil)
+      records = after_cursor(scope, cursor).limit(limit + 1).to_a
+      has_more = records.size > limit
+      records = records.first(limit)
+      next_cursor = has_more ? encode_cursor(records.last) : nil
+      [records, next_cursor]
     end
 
     def after_cursor(scope, cursor)

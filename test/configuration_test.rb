@@ -39,6 +39,11 @@ class ConfigurationTest < Minitest::Test
     assert_equal "You haven't followed anything yet.", configuration.empty_state_title
     assert_nil configuration.empty_state_description
     assert_equal :bookmark, configuration.empty_state_icon
+    assert_equal true, configuration.followers_tab
+    assert_equal "Nobody is following yet.", configuration.followers_empty_state_title
+    assert_nil configuration.followers_recording
+    assert_nil configuration.follower_label
+    assert_nil configuration.follower_url
     assert_instance_of RecordingStudio::Hooks, configuration.hooks
   end
 
@@ -197,5 +202,66 @@ class ConfigurationTest < Minitest::Test
     assert_includes error.message, "empty_state_icon must be an icon name"
     assert_raises(ArgumentError) { @configuration.empty_state_icon = 1 }
     assert_equal :bookmark, @configuration.empty_state_icon
+  end
+
+  def test_followers_tab_defaults_on_and_can_be_hidden
+    assert_equal true, @configuration.followers_tab
+
+    @configuration.followers_tab = false
+    assert_equal false, @configuration.followers_tab
+
+    @configuration.merge!("followers_tab" => true)
+    assert_equal true, @configuration.followers_tab
+
+    @configuration.followers_tab = nil
+    assert_equal true, @configuration.followers_tab
+  end
+
+  def test_followers_empty_state_title_accepts_text_and_restores_the_default
+    @configuration.followers_empty_state_title = "  No one is watching.  "
+    assert_equal "No one is watching.", @configuration.followers_empty_state_title
+
+    @configuration.followers_empty_state_title = nil
+    assert_equal "Nobody is following yet.", @configuration.followers_empty_state_title
+
+    @configuration.followers_empty_state_title = "No one is watching."
+    error = assert_raises(ArgumentError) { @configuration.followers_empty_state_title = "  " }
+    assert_includes error.message, "followers_empty_state_title is blank"
+    assert_equal "No one is watching.", @configuration.followers_empty_state_title
+  end
+
+  def test_follower_label_and_url_must_be_callables
+    label = ->(follow_recording) { follow_recording }
+    url = ->(_follow_recording) { "/workspaces/1" }
+    @configuration.follower_label = label
+    @configuration.follower_url = url
+
+    assert_equal label, @configuration.follower_label
+    assert_equal url, @configuration.follower_url
+
+    assert_raises(ArgumentError) { @configuration.follower_label = "Workspace" }
+    assert_raises(ArgumentError) { @configuration.follower_url = "/workspaces/1" }
+    assert_equal label, @configuration.follower_label
+    assert_equal url, @configuration.follower_url
+
+    @configuration.follower_label = nil
+    @configuration.follower_url = nil
+    assert_nil @configuration.follower_label
+    assert_nil @configuration.follower_url
+  end
+
+  def test_followers_recording_defaults_to_the_current_root
+    root = Object.new
+    @configuration.current_root = ->(context) { context == :ctl ? root : nil }
+
+    assert_equal root, @configuration.resolve_followers_recording(:ctl)
+
+    page = Object.new
+    @configuration.followers_recording = page
+    assert_equal page, @configuration.resolve_followers_recording(:ctl)
+
+    @configuration.followers_recording = ->(context) { context == :ctl ? page : nil }
+    assert_equal page, @configuration.resolve_followers_recording(:ctl)
+    assert_nil @configuration.resolve_followers_recording(:other)
   end
 end

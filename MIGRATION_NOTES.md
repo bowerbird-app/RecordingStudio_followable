@@ -1,5 +1,15 @@
 # Development notes
 
+## Host upgrade to 0.13.0
+
+No Followable migration. Hosts do not need a new pin beyond the version bump.
+
+`/follows` adds a Followers tab. `?tab=followers` lists kept Follows of `config.followers_recording`, newest first, in `config.page_size` slices. The default recording is `config.current_root`. Rows have no Unfollow button. The empty state title is `config.followers_empty_state_title` (default "Nobody is following yet.") and the icon stays `config.empty_state_icon`.
+
+`RecordingStudioFollowable.followers` takes optional `limit` and `cursor`. Pass either and it returns a `FollowsPage`. Call it as before and it still returns the relation. `follows`, `notify_followers`, the follow button, and Admin are unchanged.
+
+`config.followers_tab = false` hides the tab. A press center host sets `followers_recording`, `follower_label`, and `follower_url`.
+
 ## Host upgrade to 0.12.0
 
 No Followable migration.

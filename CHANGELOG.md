@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-02
+
+### Added
+- `/follows` has a Followers tab beside Following. Following stays the open workspace's list. Followers lists who follows `config.followers_recording` (the open workspace by default). Each tab is its own URL (`?tab=followers`) and uses the same keyset pages as Following (`config.page_size`).
+- `RecordingStudioFollowable.followers` accepts optional `limit` and `cursor`. With either one it returns a `FollowsPage`. Without them it still returns the relation.
+- Optional config: `followers_recording`, `follower_label`, `follower_url`, `followers_tab` (default true), and `followers_empty_state_title` (default "Nobody is following yet."). The followers empty state reuses `empty_state_icon`. Follower rows are read only.
+
+### Upgrade notes
+- Bump to `0.13.0`. No Followable migration. No pin bump is required for hosts that already depend on this gem.
+- Existing `follows`, `followers`, `notify_followers`, the follow button, and the Admin section behave as before. `followers` without `limit` or `cursor` still returns the relation.
+- Leave the new config unset and the Followers tab lists who follows the open workspace, titled with that workspace's name. Set `config.followers_tab = false` to hide the tab.
+- A press center host sets three lines. `followers_recording` returns the press center. `follower_label` names the workspace that follows it. `follower_url` links that workspace when there is a page for it.
+
 ## [0.12.0] - 2026-11-30
 
 ### Added

@@ -7,6 +7,9 @@ en:
     follows:
       unauthorized: You cannot change that follow.
       title: Following
+      followers_title: Followers
+      tab_following: Following
+      tab_followers: Followers
     sign_in:
       title: Follow this page
       subtitle: We'll email you a code.
