@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `RecordingStudioFollowable.followers` accepts optional `limit` and `cursor`. With either one it returns a `FollowsPage`. Without them it still returns the relation.
 - Optional config: `followers_recording`, `follower_label`, `follower_url`, `followers_tab` (default true), and `followers_empty_state_title` (default "Nobody is following yet."). The followers empty state reuses `empty_state_icon`. Follower rows are read only.
 
+### Changed
+- Each tab's list sits in one `FlatPack::Card` with `padding: :none` and `border: :default`. Dividers run between rows, flush to that border. The next page appends into that same list. An empty list stays outside the card.
+
 ### Upgrade notes
 - Bump to `0.13.0`. No Followable migration. No pin bump is required for hosts that already depend on this gem.
 - Existing `follows`, `followers`, `notify_followers`, the follow button, and the Admin section behave as before. `followers` without `limit` or `cursor` still returns the relation.

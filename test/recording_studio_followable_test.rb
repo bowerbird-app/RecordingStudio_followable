@@ -319,6 +319,7 @@ class RecordingStudioFollowableTest < Minitest::Test
     rows = File.read(File.expand_path("../app/views/recording_studio_followable/follows/_rows.html.erb", __dir__))
     assert_includes rows, "follow_target_url("
     assert_includes rows, "follow_button("
+    assert_includes rows, "FlatPack::Card::Component.new(padding: :none, border: :default"
     assert_includes rows, "FlatPack::List::Component.new(divider: true"
     assert_includes rows, "FlatPack::List::Item"
     assert_includes rows, "FlatPack::PaginationInfinite::Component"
@@ -327,6 +328,7 @@ class RecordingStudioFollowableTest < Minitest::Test
     )
     assert_includes view_source, "FlatPack::SegmentedButtons::Component"
     assert_includes view_source, "followers_empty_state"
+    assert_includes follower_rows, "FlatPack::Card::Component.new(padding: :none, border: :default"
     assert_includes follower_rows, "FlatPack::List::Component.new(divider: true"
     assert_includes follower_rows, "FlatPack::Link::Component"
     assert_includes follower_rows, "FlatPack::PaginationInfinite::Component"

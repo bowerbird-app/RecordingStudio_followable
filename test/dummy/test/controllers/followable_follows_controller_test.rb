@@ -207,6 +207,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "/pages/#{@page.id}"
     assert_includes response.body, "Unfollow"
     assert_includes response.body, "flat-pack-list-divided"
+    assert_follows_list_card
     refute_includes response.body, "Pages this workspace is watching."
     refute_includes response.body, "fp-empty-state"
     assert_equal 1, response.body.scan(/<h1[\s>]/i).length
@@ -220,6 +221,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_empty_state "You haven't followed anything yet."
+    assert_select ".fp-card", count: 0
     refute_includes response.body, "Nothing on the list yet"
     refute_includes response.body, "flat-pack--pagination-infinite"
 
@@ -312,6 +314,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "data-pagination-content"
     assert_includes response.body, "flat-pack-list-divided"
     assert_includes response.body, "flat-pack--pagination-infinite"
+    assert_follows_list_card
     cursor = CGI.unescape(CGI.unescapeHTML(response.body[/cursor=([^"&]+)/, 1].to_s))
     assert cursor.present?
 
@@ -322,6 +325,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Alpha"
     refute_includes response.body, "Charlie"
     assert_includes response.body, "flat-pack-list-divided"
+    assert_follows_list_card
     refute_includes response.body, "flat-pack--pagination-infinite"
   ensure
     RecordingStudioFollowable.configuration.page_size = RecordingStudioFollowable::Configuration::DEFAULT_PAGE_SIZE
@@ -354,6 +358,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: "Followers"
     assert_select "a[href=?][aria-current=page]", recording_studio_followable.follows_path(tab: "followers"), text: "Followers"
     assert_includes response.body, "Studio Workspace"
+    assert_follows_list_card
     refute_includes response.body, "Unfollow"
     refute_includes response.body, "flat-pack--pagination-infinite"
   end
@@ -367,6 +372,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_empty_state "Nobody is following yet.", icon: :bell
+    assert_select ".fp-card", count: 0
     refute_includes response.body, "You haven't followed anything yet."
     refute_includes response.body, "Unfollow"
 
@@ -437,6 +443,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Unfollow"
     assert_includes response.body, "tab=followers"
     assert_includes response.body, "flat-pack--pagination-infinite"
+    assert_follows_list_card
     cursor = CGI.unescape(CGI.unescapeHTML(response.body[/cursor=([^"&]+)/, 1].to_s))
     assert cursor.present?
 
@@ -447,6 +454,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Charlie"
     refute_includes response.body, "Alpha"
     refute_includes response.body, "Unfollow"
+    assert_follows_list_card
     refute_includes response.body, "flat-pack--pagination-infinite"
   end
 
@@ -454,6 +462,11 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
 
   def switch_to_client_workspace
     switch_to_workspace(@client)
+  end
+
+  def assert_follows_list_card
+    assert_select ".fp-card.border[data-fp-card-padding=none] > ul[data-pagination-content].flat-pack-list-divided", count: 1
+    assert_select ".fp-card [data-controller='flat-pack--pagination-infinite']", count: 0
   end
 
   def assert_empty_state(title, description: nil, icon: :bookmark)

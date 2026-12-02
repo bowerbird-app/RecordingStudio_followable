@@ -179,7 +179,7 @@ end
 
 ## Followers tab
 
-`/follows?tab=followers` lists kept Follows whose target is `config.followers_recording`. The default is the open workspace from `config.current_root`. Rows are read only. The title is the following workspace's name. The link is that workspace's page when Rails can build it. Otherwise the row is plain text. An empty list uses `FlatPack::EmptyState`, `config.followers_empty_state_title` (default "Nobody is following yet."), and `config.empty_state_icon`.
+`/follows?tab=followers` lists kept Follows whose target is `config.followers_recording`. The default is the open workspace from `config.current_root`. Rows are read only. The title is the following workspace's name. The link is that workspace's page when Rails can build it. Otherwise the row is plain text. The list sits in one card, the same way Following does. An empty list uses `FlatPack::EmptyState`, `config.followers_empty_state_title` (default "Nobody is following yet."), and `config.empty_state_icon`. The empty panel is not inside the card.
 
 A press center host points the tab at the press center and names each row from the workspace that follows it:
 
@@ -293,7 +293,7 @@ Dummy screenshots from this version:
 - Home: one title and `follow_button` for Getting Started, using the default look
 - A page show uses `follow: { style: :ghost, label: "Watch" }` and `following: { style: :ghost, label: "Watching" }`
 - Following dropdown: Unfollow with `minus-circle`
-- `/recording_studio_followable/follows`: Following and Followers tabs. Following is a divided `FlatPack::List`, titles link, each row uses `follow_button`, `PaginationInfinite` as you scroll. Followers is the same list shape without Unfollow. An empty list uses `FlatPack::EmptyState`
+- `/recording_studio_followable/follows`: Following and Followers tabs. Each list is one `FlatPack::Card` (`padding: :none`, `border: :default`) around a divided `FlatPack::List`. Titles link. Following rows use `follow_button`. `PaginationInfinite` appends the next page into that list. Followers is the same list without Unfollow. An empty list uses `FlatPack::EmptyState` outside the card
 - `/notifications`: inbox from Recording Studio Notifications
 
 Alice (`alice@example.com`), Bob, and Charlie share Client Workspace. Getting Started lives in Studio Workspace.

@@ -1,3 +1,4 @@
+<%= render FlatPack::Card::Component.new(padding: :none, border: :default) do %>
 <%= render FlatPack::List::Component.new(divider: true, data: { pagination_content: true }) do %>
   <% follows.each do |follow_recording| %>
     <% title = follower_row_label(follow_recording) %>
@@ -14,6 +15,7 @@
       <% end %>
     <% end %>
   <% end %>
+<% end %>
 <% end %>
 <% if next_cursor.present? %>
   <%= render FlatPack::PaginationInfinite::Component.new(
