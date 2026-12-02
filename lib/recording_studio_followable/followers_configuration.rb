@@ -2,6 +2,9 @@
 
 module RecordingStudioFollowable
   module FollowersConfiguration
+    FOLLOWING_DESCRIPTION_KEY = "recording_studio_followable.follows.following_description"
+    FOLLOWERS_DESCRIPTION_KEY = "recording_studio_followable.follows.followers_description"
+
     def followers_tab
       @followers_tab.nil? || @followers_tab
     end
@@ -30,6 +33,22 @@ module RecordingStudioFollowable
       @follower_url = optional_callable(value, "follower_url")
     end
 
+    def following_description
+      stored_copy(@following_description, FOLLOWING_DESCRIPTION_KEY)
+    end
+
+    def followers_description
+      stored_copy(@followers_description, FOLLOWERS_DESCRIPTION_KEY)
+    end
+
+    def following_description=(value)
+      @following_description = text_or_callable(value, "following_description")
+    end
+
+    def followers_description=(value)
+      @followers_description = text_or_callable(value, "followers_description")
+    end
+
     def resolve_followers_recording(context)
       source = followers_recording
       return resolve_current_root(context) if source.nil?
@@ -45,6 +64,18 @@ module RecordingStudioFollowable
       raise ArgumentError, "#{name} must be a callable" unless value.respond_to?(:call)
 
       value
+    end
+
+    def stored_copy(stored, key)
+      stored.nil? ? I18n.t(key) : stored
+    end
+
+    def text_or_callable(value, name)
+      return if value.nil?
+      return value if value.respond_to?(:call)
+      raise ArgumentError, "#{name} must be text or a callable" unless value.is_a?(String)
+
+      value.strip
     end
   end
 end

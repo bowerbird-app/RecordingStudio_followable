@@ -27,6 +27,14 @@ module RecordingStudioFollowable
       @tab == "followers"
     end
 
+    def follows_tab_description
+      config = RecordingStudioFollowable.configuration
+      source = followers_page? ? config.followers_description : config.following_description
+      text = source.respond_to?(:call) ? source.call(controller) : source
+      copy = String.new(text.to_s).strip
+      copy.empty? ? nil : copy
+    end
+
     def follower_row_label(follow_recording)
       custom = RecordingStudioFollowable.configuration.follower_label
       return custom.call(follow_recording).to_s if custom.respond_to?(:call)

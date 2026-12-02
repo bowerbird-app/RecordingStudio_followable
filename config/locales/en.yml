@@ -10,6 +10,8 @@ en:
       followers_title: Followers
       tab_following: Following
       tab_followers: Followers
+      following_description: What you follow
+      followers_description: Who follows you
     sign_in:
       title: Follow this page
       subtitle: We'll email you a code.

@@ -191,7 +191,14 @@ RecordingStudioFollowable.configure do |config|
 end
 ```
 
-`config.followers_tab = false` hides the tab. `/follows` stays the Following list.
+A line under the tabs describes the open tab. `config.following_description` defaults to "What you follow". `config.followers_description` defaults to "Who follows you". Both strings live in the gem locale. Set a string, or a callable that receives the controller, to replace one. Set `""` to hide that line.
+
+```ruby
+config.following_description = "Press centers you follow"
+config.followers_description = ->(_controller) { I18n.t("press_centers.followers_description") }
+```
+
+`config.followers_tab = false` hides the tab. `/follows` stays the Following list. The following line still shows unless `following_description` is blank.
 
 ## Signed-out follow
 
@@ -293,7 +300,7 @@ Dummy screenshots from this version:
 - Home: one title and `follow_button` for Getting Started, using the default look
 - A page show uses `follow: { style: :ghost, label: "Watch" }` and `following: { style: :ghost, label: "Watching" }`
 - Following dropdown: Unfollow with `minus-circle`
-- `/recording_studio_followable/follows`: Following and Followers tabs. Each list is one `FlatPack::Card` (`padding: :none`, `border: :default`) around a divided `FlatPack::List`. Titles link. Following rows use `follow_button`. `PaginationInfinite` appends the next page into that list. Followers is the same list without Unfollow. An empty list uses `FlatPack::EmptyState` outside the card
+- `/recording_studio_followable/follows`: Following and Followers tabs, with a short line under the tabs ("What you follow" or "Who follows you"). Each list is one `FlatPack::Card` (`padding: :none`, `border: :default`) around a divided `FlatPack::List`. Titles link. Following rows use `follow_button`. `PaginationInfinite` appends the next page into that list. Followers is the same list without Unfollow. An empty list uses `FlatPack::EmptyState` outside the card
 - `/notifications`: inbox from Recording Studio Notifications
 
 Alice (`alice@example.com`), Bob, and Charlie share Client Workspace. Getting Started lives in Studio Workspace.

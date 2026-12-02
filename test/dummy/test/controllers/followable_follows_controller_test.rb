@@ -38,6 +38,8 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     RecordingStudioFollowable.configuration.follower_label = nil
     RecordingStudioFollowable.configuration.follower_url = nil
     RecordingStudioFollowable.configuration.followers_empty_state_title = nil
+    RecordingStudioFollowable.configuration.following_description = nil
+    RecordingStudioFollowable.configuration.followers_description = nil
     RecordingStudioFollowable.configuration.page_size = RecordingStudioFollowable::Configuration::DEFAULT_PAGE_SIZE
   end
 
@@ -329,6 +331,50 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "flat-pack--pagination-infinite"
   ensure
     RecordingStudioFollowable.configuration.page_size = RecordingStudioFollowable::Configuration::DEFAULT_PAGE_SIZE
+  end
+
+  test "tab description uses the locale, an override, a callable, or nothing" do
+    switch_to_client_workspace
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "p.fp-text", text: "What you follow"
+    assert_select "p.fp-text", text: "Who follows you", count: 0
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "p.fp-text", text: "Who follows you"
+    assert_select "p.fp-text", text: "What you follow", count: 0
+
+    RecordingStudioFollowable.configuration.following_description = "  Press centers you follow  "
+    RecordingStudioFollowable.configuration.followers_description = lambda { |controller|
+      "Workspaces that follow #{controller.class.name}"
+    }
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "p.fp-text", text: "Press centers you follow"
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "p.fp-text", text: "Workspaces that follow RecordingStudioFollowable::FollowsController"
+
+    RecordingStudioFollowable.configuration.following_description = ""
+    RecordingStudioFollowable.configuration.followers_description = "   "
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "p.fp-text", count: 0
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "p.fp-text", count: 0
   end
 
   test "follows page links the Following and Followers tabs" do

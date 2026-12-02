@@ -250,6 +250,34 @@ class ConfigurationTest < Minitest::Test
     assert_nil @configuration.follower_url
   end
 
+  def test_tab_descriptions_default_from_the_locale_and_accept_text_or_a_callable
+    I18n.backend.load_translations(File.expand_path("../config/locales/en.yml", __dir__))
+
+    assert_equal "What you follow", @configuration.following_description
+    assert_equal "Who follows you", @configuration.followers_description
+
+    @configuration.following_description = "  Press centers you follow  "
+    @configuration.followers_description = ->(controller) { "for #{controller}" }
+
+    assert_equal "Press centers you follow", @configuration.following_description
+    assert_equal "for page", @configuration.followers_description.call("page")
+
+    @configuration.following_description = ""
+    @configuration.followers_description = "   "
+    assert_equal "", @configuration.following_description
+    assert_equal "", @configuration.followers_description
+
+    @configuration.following_description = "Press centers you follow"
+    error = assert_raises(ArgumentError) { @configuration.following_description = 1 }
+    assert_includes error.message, "following_description must be text or a callable"
+    assert_equal "Press centers you follow", @configuration.following_description
+
+    @configuration.following_description = nil
+    @configuration.followers_description = nil
+    assert_equal "What you follow", @configuration.following_description
+    assert_equal "Who follows you", @configuration.followers_description
+  end
+
   def test_followers_recording_defaults_to_the_current_root
     root = Object.new
     @configuration.current_root = ->(context) { context == :ctl ? root : nil }

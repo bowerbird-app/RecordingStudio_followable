@@ -314,7 +314,8 @@ class RecordingStudioFollowableTest < Minitest::Test
     refute File.exist?(File.expand_path("dummy/app/controllers/follows_controller.rb", __dir__))
     assert_includes view_source, "recording_studio_followable.follows.title"
     assert_includes view_source, "follows_empty_state"
-    refute_includes view_source, "FlatPack::Text::Component"
+    assert_includes view_source, "follows_tab_description"
+    assert_includes view_source, "FlatPack::Text::Component.new(text: description, size: :sm, style: :muted)"
     refute_includes view_source, "Pages this workspace is watching."
     rows = File.read(File.expand_path("../app/views/recording_studio_followable/follows/_rows.html.erb", __dir__))
     assert_includes rows, "follow_target_url("

@@ -15,6 +15,10 @@ RecordingStudioFollowable.configure do |config|
   # config.follower_label = ->(follow_recording) { follow_recording.root_recording.recordable.name }
   # config.follower_url = ->(follow_recording) { workspace_path(follow_recording.root_recording.recordable) }
   # config.followers_empty_state_title = "Nobody is following yet."
+  # Line under the tabs. Defaults are "What you follow" and "Who follows you".
+  # A string or a callable that receives the controller. "" hides the line.
+  # config.following_description = "Press centers you follow"
+  # config.followers_description = ->(controller) { I18n.t("press.who_follows_you") }
   # Empty list. The title defaults to "You haven't followed anything yet."
   # config.empty_state_title = "You haven't followed any press centers yet."
   # config.empty_state_description = "Open a press center and hit Follow."

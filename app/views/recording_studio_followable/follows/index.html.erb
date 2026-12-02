@@ -26,6 +26,11 @@
     <% end %>
   <% end %>
 
+  <% description = follows_tab_description %>
+  <% if description.present? %>
+    <%= render FlatPack::Text::Component.new(text: description, size: :sm, style: :muted) %>
+  <% end %>
+
   <% if @follows.blank? %>
     <% if followers_page? %>
       <%= followers_empty_state %>
