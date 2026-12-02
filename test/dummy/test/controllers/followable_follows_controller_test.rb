@@ -210,6 +210,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Unfollow"
     assert_includes response.body, "flat-pack-list-divided"
     assert_follows_list_card
+    assert_follows_page_grid
     refute_includes response.body, "Pages this workspace is watching."
     refute_includes response.body, "fp-empty-state"
     assert_equal 1, response.body.scan(/<h1[\s>]/i).length
@@ -224,6 +225,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_empty_state "You haven't followed anything yet."
     assert_select ".fp-card", count: 0
+    assert_follows_page_grid
     refute_includes response.body, "Nothing on the list yet"
     refute_includes response.body, "flat-pack--pagination-infinite"
 
@@ -317,6 +319,8 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "flat-pack-list-divided"
     assert_includes response.body, "flat-pack--pagination-infinite"
     assert_follows_list_card
+    assert_follows_page_grid
+    assert_select ".fp-grid__item [data-controller='flat-pack--pagination-infinite']", count: 1
     cursor = CGI.unescape(CGI.unescapeHTML(response.body[/cursor=([^"&]+)/, 1].to_s))
     assert cursor.present?
 
@@ -328,6 +332,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Charlie"
     assert_includes response.body, "flat-pack-list-divided"
     assert_follows_list_card
+    refute_includes response.body, "md:grid-cols-2"
     refute_includes response.body, "flat-pack--pagination-infinite"
   ensure
     RecordingStudioFollowable.configuration.page_size = RecordingStudioFollowable::Configuration::DEFAULT_PAGE_SIZE
@@ -405,6 +410,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?][aria-current=page]", recording_studio_followable.follows_path(tab: "followers"), text: "Followers"
     assert_includes response.body, "Studio Workspace"
     assert_follows_list_card
+    assert_follows_page_grid
     refute_includes response.body, "Unfollow"
     refute_includes response.body, "flat-pack--pagination-infinite"
   end
@@ -419,6 +425,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_empty_state "Nobody is following yet.", icon: :bell
     assert_select ".fp-card", count: 0
+    assert_follows_page_grid
     refute_includes response.body, "You haven't followed anything yet."
     refute_includes response.body, "Unfollow"
 
@@ -490,6 +497,8 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "tab=followers"
     assert_includes response.body, "flat-pack--pagination-infinite"
     assert_follows_list_card
+    assert_follows_page_grid
+    assert_select ".fp-grid__item [data-controller='flat-pack--pagination-infinite']", count: 1
     cursor = CGI.unescape(CGI.unescapeHTML(response.body[/cursor=([^"&]+)/, 1].to_s))
     assert cursor.present?
 
@@ -501,6 +510,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Alpha"
     refute_includes response.body, "Unfollow"
     assert_follows_list_card
+    refute_includes response.body, "md:grid-cols-2"
     refute_includes response.body, "flat-pack--pagination-infinite"
   end
 
@@ -513,6 +523,18 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
   def assert_follows_list_card
     assert_select ".fp-card.border[data-fp-card-padding=none] > ul[data-pagination-content].flat-pack-list-divided", count: 1
     assert_select ".fp-card [data-controller='flat-pack--pagination-infinite']", count: 0
+  end
+
+  def assert_follows_page_grid
+    assert_select ".grid.grid-cols-1" do |grids|
+      assert_equal 1, grids.length
+      assert_includes grids.first["class"], "md:grid-cols-2"
+      assert_select grids.first, ".fp-grid__item", count: 1
+    end
+    assert_select ".grid h1", count: 0
+    assert_select ".grid p.fp-text", count: 0
+    assert_select ".grid a[href=?]", recording_studio_followable.follows_path, count: 0
+    assert_select ".grid a[href=?]", recording_studio_followable.follows_path(tab: "followers"), count: 0
   end
 
   def assert_empty_state(title, description: nil, icon: :bookmark)

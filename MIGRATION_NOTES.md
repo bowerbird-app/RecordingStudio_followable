@@ -4,6 +4,8 @@
 
 No Followable migration. Hosts do not need a new pin beyond the version bump.
 
+`/follows` lays the list in the first column of a `FlatPack::Grid` with two columns from the `md` breakpoint, and one column on a phone. The title, tabs, and description stay full width above that grid. The next-page sentinel stays in the first column.
+
 `/follows` adds a Followers tab. `?tab=followers` lists kept Follows of `config.followers_recording`, newest first, in `config.page_size` slices. The default recording is `config.current_root`. Rows have no Unfollow button. The empty state title is `config.followers_empty_state_title` (default "Nobody is following yet.") and the icon stays `config.empty_state_icon`.
 
 `RecordingStudioFollowable.followers` takes optional `limit` and `cursor`. Pass either and it returns a `FollowsPage`. Call it as before and it still returns the relation. `follows`, `notify_followers`, the follow button, and Admin are unchanged.

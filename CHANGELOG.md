@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Each tab's list sits in one `FlatPack::Card` with `padding: :none` and `border: :default`. Dividers run between rows, flush to that border. The next page appends into that same list. An empty list stays outside the card.
+- The card sits in the first column of a `FlatPack::Grid` (`cols: 2`). That preset is one column on a phone and two from the `md` breakpoint. The second column is empty. The title, tabs, and description stay full width above the grid. The next-page sentinel stays in the first column.
 
 ### Upgrade notes
 - Bump to `0.13.0`. No Followable migration. No pin bump is required for hosts that already depend on this gem.

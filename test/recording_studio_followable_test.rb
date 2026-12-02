@@ -315,6 +315,9 @@ class RecordingStudioFollowableTest < Minitest::Test
     assert_includes view_source, "recording_studio_followable.follows.title"
     assert_includes view_source, "follows_empty_state"
     assert_includes view_source, "follows_tab_description"
+    assert_includes view_source, "FlatPack::Grid::Component.new(cols: 2, align: :start)"
+    assert_includes view_source, "grid.with_item"
+    assert view_source.index("follows_tab_description") < view_source.index("FlatPack::Grid::Component")
     assert_includes view_source, "FlatPack::Text::Component.new(text: description, size: :sm, style: :muted)"
     refute_includes view_source, "Pages this workspace is watching."
     rows = File.read(File.expand_path("../app/views/recording_studio_followable/follows/_rows.html.erb", __dir__))

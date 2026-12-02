@@ -31,15 +31,19 @@
     <%= render FlatPack::Text::Component.new(text: description, size: :sm, style: :muted) %>
   <% end %>
 
-  <% if @follows.blank? %>
-    <% if followers_page? %>
-      <%= followers_empty_state %>
-    <% else %>
-      <%= follows_empty_state %>
+  <%= render FlatPack::Grid::Component.new(cols: 2, align: :start) do |grid| %>
+    <% grid.with_item do %>
+      <% if @follows.blank? %>
+        <% if followers_page? %>
+          <%= followers_empty_state %>
+        <% else %>
+          <%= follows_empty_state %>
+        <% end %>
+      <% elsif followers_page? %>
+        <%= render "recording_studio_followable/follows/follower_rows", follows: @follows, next_cursor: @next_cursor %>
+      <% else %>
+        <%= render "recording_studio_followable/follows/rows", follows: @follows, next_cursor: @next_cursor %>
+      <% end %>
     <% end %>
-  <% elsif followers_page? %>
-    <%= render "recording_studio_followable/follows/follower_rows", follows: @follows, next_cursor: @next_cursor %>
-  <% else %>
-    <%= render "recording_studio_followable/follows/rows", follows: @follows, next_cursor: @next_cursor %>
   <% end %>
 </div>

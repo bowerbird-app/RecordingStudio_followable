@@ -179,7 +179,7 @@ end
 
 ## Followers tab
 
-`/follows?tab=followers` lists kept Follows whose target is `config.followers_recording`. The default is the open workspace from `config.current_root`. Rows are read only. The title is the following workspace's name. The link is that workspace's page when Rails can build it. Otherwise the row is plain text. The list sits in one card, the same way Following does. An empty list uses `FlatPack::EmptyState`, `config.followers_empty_state_title` (default "Nobody is following yet."), and `config.empty_state_icon`. The empty panel is not inside the card.
+`/follows?tab=followers` lists kept Follows whose target is `config.followers_recording`. The default is the open workspace from `config.current_root`. Rows are read only. The title is the following workspace's name. The link is that workspace's page when Rails can build it. Otherwise the row is plain text. The list sits in one card, in the first column of a two-column `FlatPack::Grid`, the same way Following does. The second column is empty. On a phone the grid is one column. An empty list uses `FlatPack::EmptyState`, `config.followers_empty_state_title` (default "Nobody is following yet."), and `config.empty_state_icon`. The empty panel is not inside the card.
 
 A press center host points the tab at the press center and names each row from the workspace that follows it:
 
@@ -300,7 +300,7 @@ Dummy screenshots from this version:
 - Home: one title and `follow_button` for Getting Started, using the default look
 - A page show uses `follow: { style: :ghost, label: "Watch" }` and `following: { style: :ghost, label: "Watching" }`
 - Following dropdown: Unfollow with `minus-circle`
-- `/recording_studio_followable/follows`: Following and Followers tabs, with a short line under the tabs ("What you follow" or "Who follows you"). Each list is one `FlatPack::Card` (`padding: :none`, `border: :default`) around a divided `FlatPack::List`. Titles link. Following rows use `follow_button`. `PaginationInfinite` appends the next page into that list. Followers is the same list without Unfollow. An empty list uses `FlatPack::EmptyState` outside the card
+- `/recording_studio_followable/follows`: Following and Followers tabs, with a short line under the tabs ("What you follow" or "Who follows you"). Below that, a `FlatPack::Grid` (`cols: 2`) puts the list in column one. Column two is empty. A phone shows one column. Each list is one `FlatPack::Card` (`padding: :none`, `border: :default`) around a divided `FlatPack::List`. Titles link. Following rows use `follow_button`. `PaginationInfinite` appends the next page into that list, still in column one. Followers is the same list without Unfollow. An empty list uses `FlatPack::EmptyState` outside the card, in the same column
 - `/notifications`: inbox from Recording Studio Notifications
 
 Alice (`alice@example.com`), Bob, and Charlie share Client Workspace. Getting Started lives in Studio Workspace.
