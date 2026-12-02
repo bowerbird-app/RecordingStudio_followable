@@ -388,14 +388,14 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     get recording_studio_followable.follows_path
 
     assert_response :success
-    assert_select "h1", text: "Following"
+    assert_select "h1", text: "Follow"
     assert_select "a[href=?][aria-current=page]", recording_studio_followable.follows_path, text: "Following"
     assert_select "a[href=?]", recording_studio_followable.follows_path(tab: "followers"), text: "Followers"
 
     get recording_studio_followable.follows_path(tab: "nope")
 
     assert_response :success
-    assert_select "h1", text: "Following"
+    assert_select "h1", text: "Follow"
   end
 
   test "followers tab lists who follows the current root without unfollow" do
@@ -445,7 +445,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     get recording_studio_followable.follows_path(tab: "followers")
 
     assert_response :success
-    assert_select "h1", text: "Following"
+    assert_select "h1", text: "Follow"
     assert_includes response.body, "Getting Started"
     assert_includes response.body, "Unfollow"
     assert_select "a", text: "Followers", count: 0

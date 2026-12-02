@@ -6,7 +6,7 @@ en:
       unfollow: Unfollow
     follows:
       unauthorized: You cannot change that follow.
-      title: Following
+      title: Follow
       followers_title: Followers
       tab_following: Following
       tab_followers: Followers
