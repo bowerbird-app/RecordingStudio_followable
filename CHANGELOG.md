@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Each tab's list sits in one `FlatPack::Card` with `padding: :none` and `border: :default`. Dividers run between rows, flush to that border. The next page appends into that same list. An empty list stays outside the card.
 - The card sits in the first column of a `FlatPack::Grid` (`cols: 2`). That preset is one column on a phone and two from the `md` breakpoint. The second column is empty. The title, tabs, and description stay full width above the grid. The next-page sentinel stays in the first column.
-- The `/follows` heading is "Follow", from `recording_studio_followable.follows.title`. The Followers tab heading stays "Followers". The tab labels are unchanged.
+- The `/follows` heading is "Follow", from `recording_studio_followable.follows.title`. The Followers tab heading stays "Followers". The tab labels are unchanged. The heading is `content_for :title` in core's default layout. `flat_pack_page_nav` supplies the history back button. A nil `config.layout` still resolves to that layout.
 
 ### Upgrade notes
 - Bump to `0.13.0`. No Followable migration. No pin bump is required for hosts that already depend on this gem.

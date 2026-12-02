@@ -333,6 +333,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "flat-pack-list-divided"
     assert_follows_list_card
     refute_includes response.body, "md:grid-cols-2"
+    refute_includes response.body, "data-recording-studio-default-layout"
     refute_includes response.body, "flat-pack--pagination-infinite"
   ensure
     RecordingStudioFollowable.configuration.page_size = RecordingStudioFollowable::Configuration::DEFAULT_PAGE_SIZE
@@ -389,6 +390,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: "Follow"
+    assert_follows_default_layout
     assert_select "a[href=?][aria-current=page]", recording_studio_followable.follows_path, text: "Following"
     assert_select "a[href=?]", recording_studio_followable.follows_path(tab: "followers"), text: "Followers"
 
@@ -407,6 +409,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: "Followers"
+    assert_follows_default_layout
     assert_select "a[href=?][aria-current=page]", recording_studio_followable.follows_path(tab: "followers"), text: "Followers"
     assert_includes response.body, "Studio Workspace"
     assert_follows_list_card
@@ -523,6 +526,12 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
   def assert_follows_list_card
     assert_select ".fp-card.border[data-fp-card-padding=none] > ul[data-pagination-content].flat-pack-list-divided", count: 1
     assert_select ".fp-card [data-controller='flat-pack--pagination-infinite']", count: 0
+  end
+
+  def assert_follows_default_layout
+    assert_select "body[data-recording-studio-default-layout=true]", count: 1
+    assert_select "nav.flat-pack-page-nav[aria-label='Page navigation'][data-controller='flat-pack--page-nav']", count: 1
+    assert_select "nav.flat-pack-page-nav button[aria-label='Go back']", count: 1
   end
 
   def assert_follows_page_grid

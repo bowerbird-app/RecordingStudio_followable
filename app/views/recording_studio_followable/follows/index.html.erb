@@ -1,16 +1,7 @@
-<div class="flex w-full flex-col gap-6">
-  <% if followers_page? %>
-    <%= render FlatPack::PageTitle::Component.new(
-      title: t("recording_studio_followable.follows.followers_title"),
-      variant: :h1
-    ) %>
-  <% else %>
-    <%= render FlatPack::PageTitle::Component.new(
-      title: t("recording_studio_followable.follows.title"),
-      variant: :h1
-    ) %>
-  <% end %>
+<% content_for :title, followers_page? ? t("recording_studio_followable.follows.followers_title") : t("recording_studio_followable.follows.title") %>
+<% flat_pack_page_nav(round: true, style: :default) %>
 
+<div class="flex w-full flex-col gap-6">
   <% if show_followers_tab? %>
     <%= render FlatPack::SegmentedButtons::Component.new(class: "self-start") do |group| %>
       <% group.button(
