@@ -8,6 +8,7 @@ en:
       unauthorized: You cannot change that follow.
       title: Follow
       followers_title: Followers
+      subtitle: ""
       tab_following: Following
       tab_followers: Followers
       following_description: What you follow

@@ -1,4 +1,7 @@
-<% content_for :title, followers_page? ? t("recording_studio_followable.follows.followers_title") : t("recording_studio_followable.follows.title") %>
+<% page_title = follows_page_title %>
+<% content_for :title, page_title if page_title %>
+<% page_subtitle = follows_page_subtitle %>
+<% content_for :subtitle, page_subtitle if page_subtitle %>
 <% flat_pack_page_nav(round: true, style: :default) %>
 
 <div class="flex w-full flex-col gap-6">

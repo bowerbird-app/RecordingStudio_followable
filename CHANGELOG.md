@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `RecordingStudioFollowable.followers` accepts optional `limit` and `cursor`. With either one it returns a `FollowsPage`. Without them it still returns the relation.
 - Optional config: `followers_recording`, `follower_label`, `follower_url`, `followers_tab` (default true), and `followers_empty_state_title` (default "Nobody is following yet."). The followers empty state reuses `empty_state_icon`. Follower rows are read only.
 - `config.following_description` and `config.followers_description` are the line under the tabs. Each is a string or a callable that receives the controller. Defaults are "What you follow" and "Who follows you", from the locale file. A blank string hides the line.
+- `config.title` and `config.subtitle` are the page heading and the line under it. Each is a string or a callable that receives the controller. Unset `title` uses `follows.title` ("Follow") on Following and `follows.followers_title` ("Followers") on Followers. A set title replaces both tabs; the callable can read `params[:tab]`. Unset `subtitle` uses `follows.subtitle`, which is blank, so nothing renders. `""` hides the subtitle. `nil` restores the default. Both are `content_for` slots in core's default layout (`:title` and `:subtitle`).
 
 ### Changed
 - Each tab's list sits in one `FlatPack::Card` with `padding: :none` and `border: :default`. Dividers run between rows, flush to that border. The next page appends into that same list. An empty list stays outside the card.
@@ -23,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Upgrade notes
 - Bump to `0.13.0`. No Followable migration. No pin bump is required for hosts that already depend on this gem.
 - Existing `follows`, `followers`, `notify_followers`, the follow button, and the Admin section behave as before. `followers` without `limit` or `cursor` still returns the relation.
-- Leave the new config unset and the Followers tab lists who follows the open workspace, titled with that workspace's name. Set `config.followers_tab = false` to hide the tab. The line under the tabs reads "What you follow" or "Who follows you" until a host sets `following_description` or `followers_description`. Set either to `""` to hide that line.
+- Leave the new config unset and the Followers tab lists who follows the open workspace, titled with that workspace's name. Set `config.followers_tab = false` to hide the tab. The line under the tabs reads "What you follow" or "Who follows you" until a host sets `following_description` or `followers_description`. Set either to `""` to hide that line. Leave `title` and `subtitle` unset and the heading stays "Follow" or "Followers" with no subtitle. Set `title` to replace the heading on both tabs. A callable can return a different title per tab from `controller.params[:tab]`. Set `subtitle` to a string or a callable. `""` hides it.
 - A press center host sets three lines. `followers_recording` returns the press center. `follower_label` names the workspace that follows it. `follower_url` links that workspace when there is a page for it.
 
 ## [0.12.0] - 2026-11-30

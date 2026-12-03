@@ -278,6 +278,34 @@ class ConfigurationTest < Minitest::Test
     assert_equal "Who follows you", @configuration.followers_description
   end
 
+  def test_page_title_and_subtitle_accept_text_or_a_callable
+    I18n.backend.load_translations(File.expand_path("../config/locales/en.yml", __dir__))
+
+    assert_nil @configuration.title
+    assert_equal "", @configuration.subtitle
+
+    @configuration.title = "  Pages you follow  "
+    @configuration.subtitle = ->(controller) { "for #{controller}" }
+
+    assert_equal "Pages you follow", @configuration.title
+    assert_equal "for page", @configuration.subtitle.call("page")
+
+    @configuration.subtitle = ""
+    assert_equal "", @configuration.subtitle
+    @configuration.subtitle = "   "
+    assert_equal "", @configuration.subtitle
+
+    @configuration.title = "Pages you follow"
+    error = assert_raises(ArgumentError) { @configuration.title = 1 }
+    assert_includes error.message, "title must be text or a callable"
+    assert_equal "Pages you follow", @configuration.title
+
+    @configuration.title = nil
+    @configuration.subtitle = nil
+    assert_nil @configuration.title
+    assert_equal "", @configuration.subtitle
+  end
+
   def test_followers_recording_defaults_to_the_current_root
     root = Object.new
     @configuration.current_root = ->(context) { context == :ctl ? root : nil }

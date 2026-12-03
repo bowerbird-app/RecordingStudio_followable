@@ -19,6 +19,13 @@ RecordingStudioFollowable.configure do |config|
   # A string or a callable that receives the controller. "" hides the line.
   # config.following_description = "Press centers you follow"
   # config.followers_description = ->(controller) { I18n.t("press.who_follows_you") }
+  # Page heading. Unset title uses the locale: "Follow" on Following, "Followers" on Followers.
+  # A string replaces both tabs. A callable receives the controller. params[:tab] is "followers" on that tab.
+  # config.title = ->(controller) {
+  #   controller.params[:tab].to_s == "followers" ? I18n.t("press.followers") : I18n.t("press.follow")
+  # }
+  # Subtitle sits under the heading. Unset or "" hides it. The locale default is blank.
+  # config.subtitle = ->(_controller) { I18n.t("press.follows_subtitle") }
   # Empty list. The title defaults to "You haven't followed anything yet."
   # config.empty_state_title = "You haven't followed any press centers yet."
   # config.empty_state_description = "Open a press center and hit Follow."

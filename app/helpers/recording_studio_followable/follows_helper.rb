@@ -27,12 +27,20 @@ module RecordingStudioFollowable
       @tab == "followers"
     end
 
+    def follows_page_title
+      source = RecordingStudioFollowable.configuration.title
+      text = source.nil? ? default_follows_page_title : call_or_text(source)
+      present_copy(text)
+    end
+
+    def follows_page_subtitle
+      present_copy(call_or_text(RecordingStudioFollowable.configuration.subtitle))
+    end
+
     def follows_tab_description
       config = RecordingStudioFollowable.configuration
       source = followers_page? ? config.followers_description : config.following_description
-      text = source.respond_to?(:call) ? source.call(controller) : source
-      copy = String.new(text.to_s).strip
-      copy.empty? ? nil : copy
+      present_copy(call_or_text(source))
     end
 
     def follower_row_label(follow_recording)
@@ -53,6 +61,21 @@ module RecordingStudioFollowable
     end
 
     private
+
+    def default_follows_page_title
+      return t("recording_studio_followable.follows.followers_title") if followers_page?
+
+      t("recording_studio_followable.follows.title")
+    end
+
+    def call_or_text(source)
+      source.respond_to?(:call) ? source.call(controller) : source
+    end
+
+    def present_copy(text)
+      copy = String.new(text.to_s).strip
+      copy.empty? ? nil : copy
+    end
 
     def default_follower_url(follow_recording)
       recordable = follow_recording.root_recording&.recordable

@@ -4,6 +4,7 @@ module RecordingStudioFollowable
   module FollowersConfiguration
     FOLLOWING_DESCRIPTION_KEY = "recording_studio_followable.follows.following_description"
     FOLLOWERS_DESCRIPTION_KEY = "recording_studio_followable.follows.followers_description"
+    SUBTITLE_KEY = "recording_studio_followable.follows.subtitle"
 
     def followers_tab
       @followers_tab.nil? || @followers_tab
@@ -47,6 +48,22 @@ module RecordingStudioFollowable
 
     def followers_description=(value)
       @followers_description = text_or_callable(value, "followers_description")
+    end
+
+    def title
+      @title
+    end
+
+    def subtitle
+      stored_copy(@subtitle, SUBTITLE_KEY)
+    end
+
+    def title=(value)
+      @title = text_or_callable(value, "title")
+    end
+
+    def subtitle=(value)
+      @subtitle = text_or_callable(value, "subtitle")
     end
 
     def resolve_followers_recording(context)

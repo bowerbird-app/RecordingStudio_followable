@@ -21,6 +21,8 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     end
     sign_in @admin
     Current.actor = @admin
+    RecordingStudioFollowable.configuration.title = nil
+    RecordingStudioFollowable.configuration.subtitle = nil
     load Rails.root.join("db/seeds.rb")
     @page = Page.find_by!(title: "Getting Started")
     @page_recording = RecordingStudio::Recording.find_by!(recordable: @page)
@@ -40,6 +42,8 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     RecordingStudioFollowable.configuration.followers_empty_state_title = nil
     RecordingStudioFollowable.configuration.following_description = nil
     RecordingStudioFollowable.configuration.followers_description = nil
+    RecordingStudioFollowable.configuration.title = nil
+    RecordingStudioFollowable.configuration.subtitle = nil
     RecordingStudioFollowable.configuration.page_size = RecordingStudioFollowable::Configuration::DEFAULT_PAGE_SIZE
   end
 
@@ -381,6 +385,89 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "p.fp-text", count: 0
+  end
+
+  test "follows page title and subtitle come from config" do
+    switch_to_client_workspace
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "h1", text: "Follow"
+    assert_select "p.fp-type-body--lg", count: 0
+    assert_select "p.fp-text", text: "What you follow"
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "h1", text: "Followers"
+    assert_select "p.fp-type-body--lg", count: 0
+
+    RecordingStudioFollowable.configuration.title = "  Press follows  "
+    RecordingStudioFollowable.configuration.subtitle = "  Newest first  "
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "h1", text: "Press follows"
+    assert_select "p.fp-type-body--lg", text: "Newest first"
+    assert_select "p.fp-text", text: "What you follow"
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "h1", text: "Press follows"
+    assert_select "p.fp-type-body--lg", text: "Newest first"
+    assert_select "p.fp-text", text: "Who follows you"
+
+    RecordingStudioFollowable.configuration.title = lambda { |controller|
+      controller.params[:tab].to_s == "followers" ? "Who follows #{controller.class.name}" : "Your follows"
+    }
+    RecordingStudioFollowable.configuration.subtitle = lambda { |controller|
+      controller.params[:tab].to_s == "followers" ? "Follower line" : "Following line"
+    }
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "h1", text: "Your follows"
+    assert_select "p.fp-type-body--lg", text: "Following line"
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "h1", text: "Who follows RecordingStudioFollowable::FollowsController"
+    assert_select "p.fp-type-body--lg", text: "Follower line"
+
+    RecordingStudioFollowable.configuration.subtitle = ""
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "h1", text: "Your follows"
+    assert_select "p.fp-type-body--lg", count: 0
+
+    RecordingStudioFollowable.configuration.subtitle = "   "
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "p.fp-type-body--lg", count: 0
+
+    RecordingStudioFollowable.configuration.title = nil
+    RecordingStudioFollowable.configuration.subtitle = nil
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "h1", text: "Follow"
+    assert_select "p.fp-type-body--lg", count: 0
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "h1", text: "Followers"
+    assert_select "p.fp-type-body--lg", count: 0
   end
 
   test "follows page links the Following and Followers tabs" do
