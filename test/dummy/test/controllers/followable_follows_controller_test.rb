@@ -533,8 +533,14 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: "Follow"
     assert_follows_default_layout
-    assert_select "a[href=?][aria-current=page]", recording_studio_followable.follows_path, text: "Following"
-    assert_select "a[href=?]", recording_studio_followable.follows_path(tab: "followers"), text: "Followers"
+    assert_follows_tab_switcher(selected: "Following")
+    assert_select "p.fp-text", text: "What you follow"
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_follows_tab_switcher(selected: "Followers")
+    assert_select "p.fp-text", text: "Who follows you"
 
     get recording_studio_followable.follows_path(tab: "nope")
 
@@ -594,6 +600,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Getting Started"
     assert_includes response.body, "Unfollow"
     assert_select "a", text: "Followers", count: 0
+    assert_select "nav.flat-pack-page-nav button[aria-label='Go back']", count: 1
     refute_includes response.body, "Nobody is following yet."
   end
 
@@ -676,6 +683,15 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
   def assert_follows_list_card
     assert_select ".fp-card.border[data-fp-card-padding=none] > ul[data-pagination-content].flat-pack-list-divided", count: 1
     assert_select ".fp-card [data-controller='flat-pack--pagination-infinite']", count: 0
+  end
+
+  def assert_follows_tab_switcher(selected:)
+    following = recording_studio_followable.follows_path
+    followers = recording_studio_followable.follows_path(tab: "followers")
+    assert_select ".fp-top-nav__left nav.flat-pack-page-nav a[href=?]", following, text: "Following", count: 1
+    assert_select ".fp-top-nav__left nav.flat-pack-page-nav a[href=?]", followers, text: "Followers", count: 1
+    assert_select ".fp-top-nav__right a", text: "Followers", count: 0
+    assert_select "a[href=?][aria-current=page]", (selected == "Followers" ? followers : following), text: selected, count: 1
   end
 
   def assert_follows_default_layout

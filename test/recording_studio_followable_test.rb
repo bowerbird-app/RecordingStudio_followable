@@ -319,7 +319,9 @@ class RecordingStudioFollowableTest < Minitest::Test
     helper_source = File.read(File.expand_path("../app/helpers/recording_studio_followable/follows_helper.rb", __dir__))
     assert_includes helper_source, "recording_studio_followable.follows.title"
     assert_includes helper_source, "recording_studio_followable.follows.followers_title"
-    assert_includes view_source, "flat_pack_page_nav(round: true, style: :default)"
+    assert_includes view_source, "flat_pack_page_nav(round: true, style: :default) do |nav|"
+    assert_includes view_source, "nav.with_back"
+    assert_includes view_source, "nav.with_item"
     refute_includes view_source, "FlatPack::PageTitle::Component"
     assert_includes view_source, "follows_empty_state"
     assert_includes view_source, "follows_tab_description"

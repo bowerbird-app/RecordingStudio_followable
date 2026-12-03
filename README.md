@@ -212,14 +212,16 @@ config.title = ->(controller) {
 config.subtitle = ->(_controller) { I18n.t("press.follows_subtitle") }
 ```
 
-A line under the tabs describes the open tab. `config.following_description` defaults to "What you follow". `config.followers_description` defaults to "Who follows you". Both strings live in the gem locale. Set a string, or a callable that receives the controller, to replace one. Set `""` to hide that line. That line is separate from the subtitle.
+Following and Followers are a `FlatPack::SegmentedButtons` control in the top nav, on the left beside the back button. `flat_pack_page_nav` keeps the back button and adds the switcher with `with_item`. `config.followers_tab = false` leaves the back button only.
+
+A line under the heading describes the open list. `config.following_description` defaults to "What you follow". `config.followers_description` defaults to "Who follows you". Both strings live in the gem locale. Set a string, or a callable that receives the controller, to replace one. Set `""` to hide that line. That line is separate from the subtitle.
 
 ```ruby
 config.following_description = "Press centers you follow"
 config.followers_description = ->(_controller) { I18n.t("press_centers.followers_description") }
 ```
 
-`config.followers_tab = false` hides the tab. `/follows` stays the Following list. The following line still shows unless `following_description` is blank.
+`config.followers_tab = false` hides the switcher. `/follows` stays the Following list. The following line still shows unless `following_description` is blank.
 
 ## Signed-out follow
 
@@ -321,7 +323,7 @@ Dummy screenshots from this version:
 - Home: one title and `follow_button` for Getting Started, using the default look
 - A page show uses `follow: { style: :ghost, label: "Watch" }` and `following: { style: :ghost, label: "Watching" }`
 - Following dropdown: Unfollow with `minus-circle`
-- `/recording_studio_followable/follows`: core's default layout, with the history back button. The dummy sets the heading to "Pages you follow" on Following and "People who follow you" on Followers, with the subtitle "Newest first". Leave `config.title` and `config.subtitle` unset and the heading is "Follow" or "Followers" with no subtitle. Each row leads with an avatar of the item's number. Leave `followed_avatar` and `follower_avatar` unset and the rows are text only. Then Following and Followers tabs, with a short line under the tabs ("What you follow" or "Who follows you"). Below that, a `FlatPack::Grid` (`cols: 2`) puts the list in column one. Column two is empty. A phone shows one column. Each list is one `FlatPack::Card` (`padding: :none`, `border: :default`) around a divided `FlatPack::List`. Titles link. Following rows use `follow_button`. `PaginationInfinite` appends the next page into that list, still in column one. Followers is the same list without Unfollow. An empty list uses `FlatPack::EmptyState` outside the card, in the same column
+- `/recording_studio_followable/follows`: core's default layout, with the history back button. The dummy sets the heading to "Pages you follow" on Following and "People who follow you" on Followers, with the subtitle "Newest first". Leave `config.title` and `config.subtitle` unset and the heading is "Follow" or "Followers" with no subtitle. Each row leads with an avatar of the item's number. Leave `followed_avatar` and `follower_avatar` unset and the rows are text only. Following and Followers sit in the top nav, left of the heading, beside the back button. A short line under the heading reads "What you follow" or "Who follows you". Below that, a `FlatPack::Grid` (`cols: 2`) puts the list in column one. Column two is empty. A phone shows one column. Each list is one `FlatPack::Card` (`padding: :none`, `border: :default`) around a divided `FlatPack::List`. Titles link. Following rows use `follow_button`. `PaginationInfinite` appends the next page into that list, still in column one. Followers is the same list without Unfollow. An empty list uses `FlatPack::EmptyState` outside the card, in the same column
 - `/notifications`: inbox from Recording Studio Notifications
 
 Alice (`alice@example.com`), Bob, and Charlie share Client Workspace. Getting Started lives in Studio Workspace.
