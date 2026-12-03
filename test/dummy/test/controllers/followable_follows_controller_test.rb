@@ -23,6 +23,8 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     Current.actor = @admin
     RecordingStudioFollowable.configuration.title = nil
     RecordingStudioFollowable.configuration.subtitle = nil
+    RecordingStudioFollowable.configuration.followed_avatar = nil
+    RecordingStudioFollowable.configuration.follower_avatar = nil
     load Rails.root.join("db/seeds.rb")
     @page = Page.find_by!(title: "Getting Started")
     @page_recording = RecordingStudio::Recording.find_by!(recordable: @page)
@@ -44,6 +46,8 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     RecordingStudioFollowable.configuration.followers_description = nil
     RecordingStudioFollowable.configuration.title = nil
     RecordingStudioFollowable.configuration.subtitle = nil
+    RecordingStudioFollowable.configuration.followed_avatar = nil
+    RecordingStudioFollowable.configuration.follower_avatar = nil
     RecordingStudioFollowable.configuration.page_size = RecordingStudioFollowable::Configuration::DEFAULT_PAGE_SIZE
   end
 
@@ -295,6 +299,49 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "follows rows omit an avatar until the host returns one" do
+    switch_to_client_workspace
+    RecordingStudioFollowable.follow(target: @page_recording, root: @client, actor: @admin)
+    studio = RecordingStudio.root_recording_for(Workspace.find_by!(name: "Studio Workspace"))
+    RecordingStudioFollowable.follow(target: @client, root: studio, actor: @admin)
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "span[class*='avatar-background-color']", count: 0
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "span[class*='avatar-background-color']", count: 0
+
+    RecordingStudioFollowable.configuration.followed_avatar = ->(_follow) { "   " }
+    RecordingStudioFollowable.configuration.follower_avatar = ->(_follow) { {} }
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "span[class*='avatar-background-color']", count: 0
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "span[class*='avatar-background-color']", count: 0
+
+    RecordingStudioFollowable.configuration.followed_avatar = ->(_follow) { raise "no image" }
+    RecordingStudioFollowable.configuration.follower_avatar = ->(_follow) { nil }
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "span[class*='avatar-background-color']", count: 0
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "span[class*='avatar-background-color']", count: 0
+  end
+
   test "index paginates newest first and the next xhr slice returns the rest" do
     list_root = RecordingStudio.create_root_recording!(Workspace.create!(name: "Follow list #{SecureRandom.hex(4)}"), actor: @admin)
     RecordingStudioAccessible.bootstrap_owner_access!(recording: list_root, actor: @admin)
@@ -312,6 +359,9 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
       RecordingStudioFollowable.follow(target: recording, root: list_root, actor: @admin)
     end
     RecordingStudioFollowable.configuration.page_size = 2
+    RecordingStudioFollowable.configuration.followed_avatar = lambda { |follow|
+      { name: follow.recordable.target_recording.recordable.title }
+    }
 
     get recording_studio_followable.follows_path
 
@@ -319,6 +369,9 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Charlie"
     assert_includes response.body, "Bravo"
     refute_includes response.body, "Alpha"
+    assert_select "span", text: "Ch"
+    assert_select "span", text: "Br"
+    assert_select "span", text: "Al", count: 0
     assert_includes response.body, "data-pagination-content"
     assert_includes response.body, "flat-pack-list-divided"
     assert_includes response.body, "flat-pack--pagination-infinite"
@@ -334,6 +387,8 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Alpha"
     refute_includes response.body, "Charlie"
+    assert_select "span", text: "Al"
+    assert_select "span", text: "Ch", count: 0
     assert_includes response.body, "flat-pack-list-divided"
     assert_follows_list_card
     refute_includes response.body, "md:grid-cols-2"
@@ -576,6 +631,9 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
       follow.update_columns(created_at: index.hours.ago)
     end
     RecordingStudioFollowable.configuration.page_size = 2
+    RecordingStudioFollowable.configuration.follower_avatar = lambda { |follow|
+      "https://cdn.example/#{follow.root_recording.recordable.name.split.first}.png"
+    }
 
     get recording_studio_followable.follows_path(tab: "followers")
 
@@ -583,6 +641,9 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Alpha"
     assert_includes response.body, "Bravo"
     refute_includes response.body, "Charlie"
+    assert_select "img[src=?]", "https://cdn.example/Alpha.png"
+    assert_select "img[src=?]", "https://cdn.example/Bravo.png"
+    assert_select "img[src=?]", "https://cdn.example/Charlie.png", count: 0
     refute_includes response.body, "Unfollow"
     assert_includes response.body, "tab=followers"
     assert_includes response.body, "flat-pack--pagination-infinite"
@@ -598,6 +659,8 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Charlie"
     refute_includes response.body, "Alpha"
+    assert_select "img[src=?]", "https://cdn.example/Charlie.png"
+    assert_select "img[src=?]", "https://cdn.example/Alpha.png", count: 0
     refute_includes response.body, "Unfollow"
     assert_follows_list_card
     refute_includes response.body, "md:grid-cols-2"

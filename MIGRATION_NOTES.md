@@ -12,6 +12,8 @@ No Followable migration. Hosts do not need a new pin beyond the version bump.
 
 `config.followers_tab = false` hides the tab. A press center host sets `followers_recording`, `follower_label`, and `follower_url`.
 
+`config.followed_avatar` and `config.follower_avatar` are optional callables. Each receives the follow recording and returns an image URL, a hash of `src`, `alt`, `name`, `initials`, and `icon`, or blank. Leave them unset and the rows have no avatar. The list renders `FlatPack::Avatar` at size `:sm` in the row's leading slot. A name with no image becomes initials. A raised error shows no avatar.
+
 A line under the tabs reads `config.following_description` or `config.followers_description` for the open tab. Leave them unset and the line is "What you follow" or "Who follows you" (locale keys `recording_studio_followable.follows.following_description` and `followers_description`). A string or a callable that receives the controller replaces that line. `""` hides it.
 
 ## Host upgrade to 0.12.0

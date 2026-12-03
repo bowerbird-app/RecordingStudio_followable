@@ -3,7 +3,10 @@
   <% follows.each do |follow_recording| %>
     <% title = follower_row_label(follow_recording) %>
     <% url = follower_row_url(follow_recording) %>
-    <%= render FlatPack::List::Item.new(align: :center) do |item| %>
+    <%= render FlatPack::List::Item.new(
+      align: :center,
+      leading: follow_row_avatar(follow_recording, source: :follower)
+    ) do |item| %>
       <% item.with_title do %>
         <% if url.present? %>
           <%= render FlatPack::Link::Component.new(href: url) do %>

@@ -250,6 +250,53 @@ class ConfigurationTest < Minitest::Test
     assert_nil @configuration.follower_url
   end
 
+  def test_row_avatars_are_optional_callables_and_cast_url_or_options
+    assert_nil @configuration.followed_avatar
+    assert_nil @configuration.follower_avatar
+    assert_nil @configuration.avatar_attributes_for(Object.new, source: :followed)
+    assert_nil @configuration.avatar_attributes_for(Object.new, source: :follower)
+
+    url = ->(follow_recording) { follow_recording }
+    options = ->(follow_recording) { { name: follow_recording } }
+    @configuration.followed_avatar = url
+    @configuration.follower_avatar = options
+    assert_equal url, @configuration.followed_avatar
+    assert_equal options, @configuration.follower_avatar
+
+    assert_raises(ArgumentError) { @configuration.followed_avatar = "https://cdn.example/a.png" }
+    assert_equal url, @configuration.followed_avatar
+    @configuration.followed_avatar = nil
+    @configuration.follower_avatar = nil
+    assert_nil @configuration.followed_avatar
+    assert_nil @configuration.follower_avatar
+
+    assert_equal "https://cdn.example/a.png", @configuration.cast_avatar("  https://cdn.example/a.png  ")
+    assert_nil @configuration.cast_avatar("   ")
+    assert_nil @configuration.cast_avatar(nil)
+    assert_nil @configuration.cast_avatar(false)
+    assert_equal(
+      { name: "Ada Lovelace", icon: "user" },
+      @configuration.cast_avatar({ name: " Ada Lovelace ", icon: :user })
+    )
+    assert_nil @configuration.cast_avatar({})
+    assert_nil @configuration.cast_avatar({ name: "  " })
+
+    error = assert_raises(ArgumentError) { @configuration.cast_avatar(1) }
+    assert_includes error.message, "avatar must be a URL, an options hash, or blank"
+    error = assert_raises(ArgumentError) { @configuration.cast_avatar({ size: :lg }) }
+    assert_includes error.message, "avatar option size is not supported"
+    error = assert_raises(ArgumentError) { @configuration.cast_avatar({ name: 1 }) }
+    assert_includes error.message, "avatar option must be text"
+
+    @configuration.followed_avatar = ->(_follow) { 1 }
+    assert_nil @configuration.avatar_attributes_for(:row, source: :followed)
+    @configuration.followed_avatar = ->(_follow) { raise "no image" }
+    assert_nil @configuration.avatar_attributes_for(:row, source: :followed)
+    @configuration.follower_avatar = ->(follow) { follow == :row ? "" : { name: "Ada" } }
+    assert_nil @configuration.avatar_attributes_for(:row, source: :follower)
+    assert_equal({ name: "Ada" }, @configuration.avatar_attributes_for(:other, source: :follower))
+  end
+
   def test_tab_descriptions_default_from_the_locale_and_accept_text_or_a_callable
     I18n.backend.load_translations(File.expand_path("../config/locales/en.yml", __dir__))
 

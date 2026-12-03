@@ -14,6 +14,14 @@ RecordingStudioFollowable.configure do |config|
   # config.followers_recording = ->(controller) { controller.current_press_center_recording }
   # config.follower_label = ->(follow_recording) { follow_recording.root_recording.recordable.name }
   # config.follower_url = ->(follow_recording) { workspace_path(follow_recording.root_recording.recordable) }
+  # Avatar in front of each row. A callable receives the follow recording.
+  # Return an image URL, a hash of src, alt, name, initials, or icon, or nil for none.
+  # config.followed_avatar = ->(follow_recording) {
+  #   { name: follow_recording.recordable.target_recording.recordable.title }
+  # }
+  # config.follower_avatar = ->(follow_recording) {
+  #   { name: follow_recording.root_recording.recordable.name }
+  # }
   # config.followers_empty_state_title = "Nobody is following yet."
   # Line under the tabs. Defaults are "What you follow" and "Who follows you".
   # A string or a callable that receives the controller. "" hides the line.

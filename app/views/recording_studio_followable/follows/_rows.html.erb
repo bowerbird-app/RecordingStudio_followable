@@ -7,6 +7,7 @@
     <% title = follow_target_title(follow_recording) %>
     <%= render FlatPack::List::Item.new(
       align: :center,
+      leading: follow_row_avatar(follow_recording, source: :followed),
       trailing: follow_button(target, root: @follow_root)
     ) do |item| %>
       <% item.with_title do %>

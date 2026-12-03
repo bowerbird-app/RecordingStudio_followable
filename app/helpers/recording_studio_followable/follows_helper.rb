@@ -54,6 +54,13 @@ module RecordingStudioFollowable
       "Follower"
     end
 
+    def follow_row_avatar(follow_recording, source:)
+      attributes = RecordingStudioFollowable.configuration.avatar_attributes_for(follow_recording, source: source)
+      return if attributes.blank?
+
+      render FlatPack::Avatar::Component.new(size: :sm, **avatar_options(attributes))
+    end
+
     def follower_row_url(follow_recording)
       custom = RecordingStudioFollowable.configuration.follower_url
       url = custom.respond_to?(:call) ? custom.call(follow_recording) : default_follower_url(follow_recording)
@@ -70,6 +77,12 @@ module RecordingStudioFollowable
 
     def call_or_text(source)
       source.respond_to?(:call) ? source.call(controller) : source
+    end
+
+    def avatar_options(attributes)
+      return { src: attributes } if attributes.is_a?(String)
+
+      attributes
     end
 
     def present_copy(text)
