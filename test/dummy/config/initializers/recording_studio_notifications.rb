@@ -8,9 +8,9 @@ RecordingStudioNotifications.configure do |config|
 
   config.notification_types.register(
     :followed_update,
-    label: "Followed page",
+    label_key: "recording_studio_followable.notifications.followed_update.label",
     category: :activity,
-    description: "Something happened on a page this workspace follows.",
+    description_key: "recording_studio_followable.notifications.followed_update.description",
     icon: :bell,
     default_channels: [ :in_app ],
     available_channels: %i[in_app],

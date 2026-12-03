@@ -233,8 +233,9 @@ class FollowableServicesTest < ActiveSupport::TestCase
 
     notifications = RecordingStudioFollowable.notify_followers(
       @page_recording,
-      title: "New kit",
-      body: "A kit is ready.",
+      title_key: "dummy.notifications.followed_page.title",
+      body_key: "dummy.notifications.followed_page.body",
+      params: { page: @page.title },
       url: "/pages/#{@page.id}",
       event_key: "kit-ready",
       actor: @admin,
@@ -264,6 +265,54 @@ class FollowableServicesTest < ActiveSupport::TestCase
     assert_equal "Page", sample.metadata["followed_recordable_type"]
     assert_equal "/pages/#{@page.id}", sample.url
     assert_equal "followable/#{@client.id}/#{@page_recording.id}/kit-ready", sample.idempotency_key
+    assert_equal "dummy.notifications.followed_page.title", sample.title_key
+    assert_equal "dummy.notifications.followed_page.body", sample.body_key
+    assert_equal @page.title, sample.params["page"]
+    assert_equal "#{@page.title} has news", sample.title
+    assert_equal "Something new is up on this page.", sample.body
+  end
+
+  test "notify_followers accepts a title key without a body key" do
+    RecordingStudioFollowable.follow(target: @page_recording, root: @client, actor: @alice)
+
+    notifications = RecordingStudioFollowable.notify_followers(
+      @page_recording,
+      title_key: "dummy.notifications.followed_page.title",
+      params: { page: @page.title },
+      url: "/pages/#{@page.id}",
+      event_key: "title-only",
+      actor: @admin,
+      deliver_later: false
+    ).compact
+
+    sample = notifications.find { |row| row.recipient == @alice }
+    assert_nil sample.body_key
+    assert_nil sample.body
+    assert_equal "#{@page.title} has news", sample.title
+    assert_equal({ "page" => @page.title }, sample.params)
+  end
+
+  test "notify_followers requires a title key" do
+    error = assert_raises(RecordingStudioFollowable::InvalidFollow) do
+      RecordingStudioFollowable.notify_followers(
+        @page_recording,
+        title_key: " ",
+        url: "/pages/#{@page.id}",
+        event_key: "blank-title",
+        deliver_later: false
+      )
+    end
+
+    assert_equal "title_key is required", error.message
+  end
+
+  test "followed_update is registered with locale keys" do
+    type = RecordingStudioNotifications.notification_types.fetch(:followed_update)
+
+    assert_equal "recording_studio_followable.notifications.followed_update.label", type.label_key
+    assert_equal "recording_studio_followable.notifications.followed_update.description", type.description_key
+    assert_equal "Followed page", type.localized_label
+    assert_equal "Something happened on a page this workspace follows.", type.localized_description
   end
 
   test "notify_followers is idempotent for the same event key and still separates two roots" do
@@ -274,8 +323,9 @@ class FollowableServicesTest < ActiveSupport::TestCase
     RecordingStudioFollowable.follow(target: @page_recording, root: other_client, actor: @alice)
 
     args = {
-      title: "Ping",
-      body: "Once.",
+      title_key: "dummy.notifications.followed_page.title",
+      body_key: "dummy.notifications.followed_page.body",
+      params: { page: "Ping" },
       url: "/pages/#{@page.id}",
       event_key: "same-event",
       actor: @admin,

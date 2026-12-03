@@ -52,8 +52,8 @@ module RecordingStudioFollowable
       Services::ListFollowers.call(recording: recording, actor: actor, limit: limit, cursor: cursor)
     end
 
-    def notify_followers(recording, title:, body:, url:, **)
-      Services::NotifyFollowers.call(recording, title: title, body: body, url: url, **)
+    def notify_followers(recording, url:, **)
+      Services::NotifyFollowers.call(recording, url: url, **)
     end
   end
 end

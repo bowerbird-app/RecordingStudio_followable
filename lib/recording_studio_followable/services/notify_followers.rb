@@ -3,14 +3,19 @@
 module RecordingStudioFollowable
   module Services
     class NotifyFollowers
+      RETIRED_COPY = %i[title body].freeze
+
       def self.call(...)
         new(...).call
       end
 
-      def initialize(recording, title:, body:, url:, event_key:, notification_type: :followed_update, actor: nil, **opts) # rubocop:disable Metrics/ParameterLists,Layout/LineLength
+      def initialize(recording, url:, event_key:, title_key: nil, body_key: nil, params: {}, # rubocop:disable Metrics/ParameterLists
+                     notification_type: :followed_update, actor: nil, **opts)
+        reject_retired_copy!(opts)
         @recording = RecordingIdentity.recording_for(recording)
-        @title = title
-        @body = body
+        @title_key = title_key
+        @body_key = body_key
+        @params = params
         @url = url
         @event_key = event_key.to_s
         @notification_type = notification_type
@@ -20,7 +25,7 @@ module RecordingStudioFollowable
 
       def call
         raise InvalidFollow, "event_key is required" if @event_key.blank?
-        raise InvalidFollow, "title is required" if @title.to_s.blank?
+        raise InvalidFollow, "title_key is required" if @title_key.to_s.strip.empty?
 
         FollowQuery.for_target(@recording).flat_map do |follow_recording|
           notify_follow(follow_recording)
@@ -28,6 +33,14 @@ module RecordingStudioFollowable
       end
 
       private
+
+      def reject_retired_copy!(opts)
+        found = RETIRED_COPY & opts.keys
+        return if found.empty?
+
+        rejected = found.map { |name| "#{name}:" }.join(", ")
+        raise ArgumentError, "pass title_key:, body_key:, and params: instead of #{rejected}"
+      end
 
       def notify_follow(follow_recording)
         recipients_for(follow_recording.root_recording).map do |recipient|
@@ -39,8 +52,9 @@ module RecordingStudioFollowable
         follow_root = follow_recording.root_recording
         {
           notification_type: @notification_type, recipient: recipient, actor: @actor,
-          title: @title, body: @body, url: @url, metadata: follow_metadata,
-          notifiable: follow_root.recordable, recording: follow_recording, root_recording: follow_root,
+          title_key: @title_key, body_key: @body_key, params: @params, url: @url,
+          metadata: follow_metadata, notifiable: follow_root.recordable,
+          recording: follow_recording, root_recording: follow_root,
           idempotency_key: idempotency_key_for(follow_recording)
         }.merge(notify_opts)
       end

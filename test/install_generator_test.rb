@@ -155,6 +155,8 @@ class InstallGeneratorTest < Minitest::Test
     assert_includes install_guide, "bin/rails generate recording_studio_followable:migrations"
     assert_includes install_guide, "bin/rails db:migrate"
     assert_includes install_guide, "notify_followers"
+    assert_includes install_guide, "label_key:"
+    assert_includes install_guide, "title_key:"
     assert_includes install_guide, "Followable"
     assert_includes install_guide, "follow_button(recording)"
     assert_includes install_guide, "follow_target_url(recording)"
