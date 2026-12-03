@@ -96,7 +96,7 @@ RecordingStudioFollowable::Api.override_openapi(
   action: :follow,
   title: "Follow press center",
   description: "Follow this press center from a workspace.",
-  tag_suffix: "Press Center Follows"
+  tag_suffix: "Follows"
 )
 
 RecordingStudioFollowable::Api.override_openapi(

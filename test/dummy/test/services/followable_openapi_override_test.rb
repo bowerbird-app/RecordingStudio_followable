@@ -58,14 +58,14 @@ class FollowableOpenapiOverrideTest < ActiveSupport::TestCase
       action: :follow,
       title: "Follow press center",
       description: "Follow this press center from a workspace.",
-      tag_suffix: "Press Center Follows"
+      tag_suffix: "Follows"
     )
 
     follow = RecordingStudioApi.capability_action(:follow)
     overridden = follow.openapi_for(type: PRESS_CENTER, action: :follow)
     page = follow.openapi_for(type: "Page", action: :follow)
 
-    assert_equal "Press Center Follows", overridden.fetch(:tag_suffix)
+    assert_equal "Follows", overridden.fetch(:tag_suffix)
     assert_equal "Follow press center", overridden.fetch(:title)
     assert_equal "Follow this press center from a workspace.", overridden.fetch(:description)
     refute page.key?(:tag_suffix)
