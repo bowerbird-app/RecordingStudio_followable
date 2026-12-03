@@ -13,6 +13,10 @@ en:
       tab_followers: Followers
       following_description: What you follow
       followers_description: Who follows you
+    notifications:
+      followed_update:
+        label: Followed page
+        description: Something happened on a page this workspace follows.
     sign_in:
       title: Follow this page
       subtitle: We'll email you a code.

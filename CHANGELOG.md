@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-03
+
+### BREAKING
+- `NotifyFollowers.call(recording, title_key:, body_key:, params:, url:, event_key:)` replaces `title:` and `body:`. `body_key:` is optional. `params:` defaults to `{}`. `title:` and `body:` raise `ArgumentError`. A blank `title_key` raises `InvalidFollow`.
+- Notification types register with `label_key:` and `description_key:` (full I18n keys). `label:` and `description:` are rejected. Do not resolve the keys at boot. Dummy registers `:followed_update` under `recording_studio_followable.notifications.followed_update`.
+
+### Changed
+- `recording_studio_notifications` is `>= 0.23.0, < 2.0`. Development Gemfiles pin `~> 0.23` at tag `v0.23.0`.
+
+### Upgrade notes
+- Bump to `0.14.0`. No Followable migration.
+- Run Notifications migration `20261203010000`. It deletes existing notifications, deliveries, and replies. Preference rows stay. `down` is irreversible.
+- Press Centers calls `notify_followers` with `title:` and `body:`. Switch that call to `title_key:`, `body_key:`, and `params:`, and pin this release.
+- Featured In hosts need the Notifications 0.23.0 migration. It deletes saved notifications.
+
 ## [0.13.0] - 2026-12-02
 
 ### Added

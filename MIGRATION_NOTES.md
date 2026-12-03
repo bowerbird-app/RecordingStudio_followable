@@ -1,5 +1,23 @@
 # Development notes
 
+## Host upgrade to 0.14.0
+
+Breaking. No Followable migration.
+
+`recording_studio_notifications` is `>= 0.23.0, < 2.0`. Run Notifications migration `20261203010000` (`ReplaceNotificationTextWithTranslationKeys`). It deletes every notification, delivery, and reply. Preference rows stay. `down` is irreversible.
+
+```ruby
+NotifyFollowers.call(recording, title_key:, body_key:, params:, url:, event_key:)
+```
+
+`RecordingStudioFollowable.notify_followers` takes the same keywords. `body_key:` is optional. `params:` defaults to `{}`. `title:` and `body:` raise `ArgumentError`. A blank `title_key` raises `InvalidFollow`.
+
+Register the notification type with `label_key:` and `description_key:`. Those are full I18n keys in your locale. Do not resolve them when the app boots. Dummy registers `:followed_update` with `recording_studio_followable.notifications.followed_update.label` and `recording_studio_followable.notifications.followed_update.description`.
+
+Press Centers on main calls `notify_followers` with `title:` and `body:`. Change that call to the key form and pin `0.14.0`. Featured In hosts need the Notifications 0.23.0 migration. It deletes saved notifications.
+
+Users 0.41 still registers OTP types with `label:` and still calls `notify` with `title:`. The dummy prepends those two methods so boot and the sign-in code keep the keys Users already stores. A Users release that passes `label_key:` and `title_key:` can drop that prepend.
+
 ## Host upgrade to 0.13.0
 
 No Followable migration. Hosts do not need a new pin beyond the version bump.
@@ -160,7 +178,7 @@ Users 0.31 refuses password sign-in until the account is confirmed. Seeded passw
 - Recording Studio 7 (dummy GitHub tag `v7.8.0`)
 - Accessible dummy tag `v0.58.0`
 - Trashable dummy tag `v1.3.0` (`Recording.kept`)
-- Notifications dummy tag `v0.21.0`
+- Notifications dummy tag `v0.23.0`
 - Root Switchable dummy tag `v0.17.0` (mounted switch page needs Accessible `:view` on the current root)
 - Metrics dummy tag `v0.10.0`
 - Logs dummy tag `v0.9.0`
