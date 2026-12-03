@@ -6,9 +6,10 @@ module RecordingStudioFollowable
       @follow_root = configured_root
       raise RecordingStudioFollowable::NotAuthorized if @follow_root.blank? || !view_on_root?(@follow_root)
 
-      assign_follows_page
+      load_follows_page
       render_xhr_rows if request.xhr?
-    rescue RecordingStudioFollowable::NotAuthorized, ActiveRecord::RecordNotFound
+    rescue RecordingStudioFollowable::NotAuthorized, RecordingStudioFollowable::InvalidFollow,
+           ActiveRecord::RecordNotFound
       respond_unauthorized
     end
 
@@ -22,19 +23,17 @@ module RecordingStudioFollowable
 
     private
 
-    def render_xhr_rows
-      render partial: "rows", locals: { follows: @follows, next_cursor: @next_cursor }, layout: false
+    def load_follows_page
+      config = RecordingStudioFollowable.configuration
+      @tab = FollowsPageLoad.tab_name(params[:tab], enabled: config.followers_tab)
+      @follows, @next_cursor = FollowsPageLoad.call(
+        controller: self, root: @follow_root, actor: follow_actor, tab: @tab, cursor: params[:cursor]
+      )
     end
 
-    def assign_follows_page
-      page = RecordingStudioFollowable.follows(
-        root: @follow_root,
-        actor: follow_actor,
-        limit: RecordingStudioFollowable.configuration.page_size,
-        cursor: params[:cursor]
-      )
-      @follows = page.records
-      @next_cursor = page.next_cursor
+    def render_xhr_rows
+      partial = @tab == "followers" ? "follower_rows" : "rows"
+      render partial: partial, locals: { follows: @follows, next_cursor: @next_cursor }, layout: false
     end
 
     def mutate_follow(action)

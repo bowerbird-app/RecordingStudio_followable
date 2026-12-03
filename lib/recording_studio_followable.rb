@@ -15,6 +15,7 @@ require "recording_studio_followable/visibility"
 require "recording_studio_followable/return_to"
 require "recording_studio_followable/follow_intent"
 require "recording_studio_followable/follow_query"
+require "recording_studio_followable/follows_page_load"
 require "recording_studio_followable/services/follow"
 require "recording_studio_followable/services/unfollow"
 require "recording_studio_followable/services/list_follows"
@@ -47,8 +48,8 @@ module RecordingStudioFollowable
       Services::ListFollows.call(root: root, actor: actor, limit: limit, cursor: cursor)
     end
 
-    def followers(recording:, actor:)
-      Services::ListFollowers.call(recording: recording, actor: actor)
+    def followers(recording:, actor:, limit: nil, cursor: nil)
+      Services::ListFollowers.call(recording: recording, actor: actor, limit: limit, cursor: cursor)
     end
 
     def notify_followers(recording, title:, body:, url:, **)

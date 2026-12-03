@@ -2,17 +2,24 @@
 
 require "recording_studio/layout"
 require "recording_studio_followable/button_appearance"
+require "recording_studio_followable/followers_configuration"
+require "recording_studio_followable/avatar_configuration"
 
 module RecordingStudioFollowable
   class Configuration
+    include FollowersConfiguration
+    include AvatarConfiguration
+
     DEFAULT_PAGE_SIZE = 25
     DEFAULT_EMPTY_STATE_TITLE = "You haven't followed anything yet."
+    DEFAULT_FOLLOWERS_EMPTY_STATE_TITLE = "Nobody is following yet."
     DEFAULT_EMPTY_STATE_ICON = :bookmark
     ICON_NAME = /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/
 
-    attr_accessor :allowed_parent_types, :followed_url, :current_root, :account_setup_url
+    attr_accessor :allowed_parent_types, :followed_url, :current_root, :account_setup_url,
+                  :followers_recording
     attr_reader :hooks, :layout, :page_size, :visibility_action, :allowed_return_origins, :button,
-                :empty_state_description
+                :empty_state_description, :follower_label, :follower_url
 
     def initialize
       @allowed_parent_types = ["Workspace"]

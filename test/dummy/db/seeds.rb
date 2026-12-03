@@ -111,6 +111,22 @@ begin
         follow_recording.update_columns(created_at: created_at)
       end
     end
+
+    follower_roots = [accessible_root_recording, private_root_recording]
+    30.times do |index|
+      follower_workspace = Workspace.find_or_create_by!(name: "Follower workspace #{format('%02d', index + 1)}")
+      follower_root = RecordingStudio.create_root_recording!(follower_workspace, actor: admin)
+      if RecordingStudioAccessible::AccessGrantList.rows_for(follower_root).none?
+        owner = RecordingStudioAccessible.bootstrap_owner_access!(recording: follower_root, actor: admin)
+        raise owner.error if owner.failure?
+      end
+      follower_roots << follower_root
+    end
+    follower_roots.each_with_index do |follow_root, index|
+      follow_recording = RecordingStudioFollowable.follow(target: root_recording, root: follow_root, actor: admin)
+      created_at = Time.zone.local(Date.current.year, Date.current.month, Date.current.day, 8, 0, 0) + index.minutes
+      follow_recording.update_columns(created_at: created_at)
+    end
   end
 ensure
   Current.actor = previous_actor
@@ -125,4 +141,5 @@ puts "Seeded: Workspace '#{private_workspace.name}' with root recording ##{priva
 puts "Seeded: Folder '#{folder.name}' and page '#{page.title}'"
 if Rails.env.development? && ENV["CI"].blank?
   puts "Seeded: 30 extra pages followed from Studio and Client workspaces"
+  puts "Seeded: Studio Workspace followers from Client, Private, and 30 follower workspaces"
 end

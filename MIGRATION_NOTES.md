@@ -1,5 +1,21 @@
 # Development notes
 
+## Host upgrade to 0.13.0
+
+No Followable migration. Hosts do not need a new pin beyond the version bump.
+
+`/follows` lays the list in the first column of a `FlatPack::Grid` with two columns from the `md` breakpoint, and one column on a phone. The title and description stay full width above that grid. Following and Followers are `register_page_nav` links in the top right. The back button stays on the left. The open link sets `aria-current="page"` and has no selected paint, because a registered link has no `current:` flag. `config.followers_tab = false` registers nothing and leaves the back button only. The next-page sentinel stays in the first column. The page heading is "Follow" (`recording_studio_followable.follows.title`). The Followers tab heading stays "Followers". Both are `content_for :title` in `recording_studio/default_layout`, and a subtitle is `content_for :subtitle` on the same page title. `flat_pack_page_nav` draws the history back button. Leave `config.layout` unset and that shell is used. Leave `config.title` unset and those locale headings stay. Set a string and both tabs use it. Set a callable that receives the controller when the tabs need different headings (`params[:tab]` is `"followers"` on that tab). `config.subtitle` defaults to the blank locale key `follows.subtitle`, so no subtitle renders. A string or a callable sets it. `""` hides it. `nil` restores the default.
+
+`/follows` adds a Followers tab. `?tab=followers` lists kept Follows of `config.followers_recording`, newest first, in `config.page_size` slices. The default recording is `config.current_root`. Rows have no Unfollow button. The empty state title is `config.followers_empty_state_title` (default "Nobody is following yet.") and the icon stays `config.empty_state_icon`.
+
+`RecordingStudioFollowable.followers` takes optional `limit` and `cursor`. Pass either and it returns a `FollowsPage`. Call it as before and it still returns the relation. `follows`, `notify_followers`, the follow button, and Admin are unchanged.
+
+`config.followers_tab = false` hides the tab. A press center host sets `followers_recording`, `follower_label`, and `follower_url`.
+
+`config.followed_avatar` and `config.follower_avatar` are optional callables. Each receives the follow recording and returns an image URL, a hash of `src`, `alt`, `name`, `initials`, and `icon`, or blank. Leave them unset and the rows have no avatar. The list renders `FlatPack::Avatar` at size `:sm` in the row's leading slot. A name with no image becomes initials. A raised error shows no avatar.
+
+A line under the heading reads `config.following_description` or `config.followers_description` for the open list. Leave them unset and the line is "What you follow" or "Who follows you" (locale keys `recording_studio_followable.follows.following_description` and `followers_description`). A string or a callable that receives the controller replaces that line. `""` hides it.
+
 ## Host upgrade to 0.12.0
 
 No Followable migration.

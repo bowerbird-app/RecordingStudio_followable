@@ -1,12 +1,44 @@
-<div class="flex w-full flex-col gap-6">
-  <%= render FlatPack::PageTitle::Component.new(
-    title: t("recording_studio_followable.follows.title"),
-    variant: :h1
+<% page_title = follows_page_title %>
+<% content_for :title, page_title if page_title %>
+<% page_subtitle = follows_page_subtitle %>
+<% content_for :subtitle, page_subtitle if page_subtitle %>
+<% flat_pack_page_nav(round: true, style: :default) do |nav| %>
+  <% nav.with_back %>
+<% end %>
+<% if show_followers_tab? %>
+  <% register_page_nav(
+    t("recording_studio_followable.follows.tab_following"),
+    follows_path,
+    role: :secondary,
+    aria: (followers_page? ? nil : { current: "page" })
   ) %>
+  <% register_page_nav(
+    t("recording_studio_followable.follows.tab_followers"),
+    follows_path(tab: "followers"),
+    role: :secondary,
+    aria: (followers_page? ? { current: "page" } : nil)
+  ) %>
+<% end %>
 
-  <% if @follows.blank? %>
-    <%= follows_empty_state %>
-  <% else %>
-    <%= render "recording_studio_followable/follows/rows", follows: @follows, next_cursor: @next_cursor %>
+<div class="flex w-full flex-col gap-6">
+  <% description = follows_tab_description %>
+  <% if description.present? %>
+    <%= render FlatPack::Text::Component.new(text: description, size: :sm, style: :muted) %>
+  <% end %>
+
+  <%= render FlatPack::Grid::Component.new(cols: 2, align: :start) do |grid| %>
+    <% grid.with_item do %>
+      <% if @follows.blank? %>
+        <% if followers_page? %>
+          <%= followers_empty_state %>
+        <% else %>
+          <%= follows_empty_state %>
+        <% end %>
+      <% elsif followers_page? %>
+        <%= render "recording_studio_followable/follows/follower_rows", follows: @follows, next_cursor: @next_cursor %>
+      <% else %>
+        <%= render "recording_studio_followable/follows/rows", follows: @follows, next_cursor: @next_cursor %>
+      <% end %>
+    <% end %>
   <% end %>
 </div>

@@ -42,7 +42,7 @@ include RecordingStudio::Capabilities::FollowParent.to
 ```
 
 5. Let Accessible `:view` on the follow root create and trash Follows. Dummy `authorize_write` treats Follow creates as `:view`. Trashable on Follow also uses `:view`.
-6. Mount the engine (`generate recording_studio_followable:install` does this). Then render `follow_button(recording)` on a host page. The helper uses the current root and actor, and the button updates in place over Turbo. Without JavaScript it redirects back. The Following page is `GET` on the mount's `/follows`. Set `config.current_root` to the open workspace (dummy uses `current_root_recording`). `follow_target_url(recording)` is the path for a followed item. It uses `polymorphic_path` on the recordable. Set `config.followed_url` when the host path is different. `config.page_size` (default 25) is the Following page slice. `FlatPack::PaginationInfinite` fetches the next slice as you scroll. See Button look to change the style, icon, or label. An empty list renders `FlatPack::EmptyState`. See Empty list.
+6. Mount the engine (`generate recording_studio_followable:install` does this). Then render `follow_button(recording)` on a host page. The helper uses the current root and actor, and the button updates in place over Turbo. Without JavaScript it redirects back. The follows page is `GET` on the mount's `/follows`. It has two tabs, Following and Followers. Following is what the open workspace follows. Followers is who follows the recording from `config.followers_recording` (the open workspace by default). Set `config.followers_tab = false` to keep the page as Following only. Set `config.current_root` to the open workspace (dummy uses `current_root_recording`). `follow_target_url(recording)` is the path for a followed item. It uses `polymorphic_path` on the recordable. Set `config.followed_url` when the host path is different. `config.page_size` (default 25) is the slice for either tab. `FlatPack::PaginationInfinite` fetches the next slice as you scroll. See Button look to change the style, icon, or label. An empty list renders `FlatPack::EmptyState`. See Empty list and Followers tab.
 7. Register a Notifications type with `scope: :root` before you call `notify_followers`. Dummy registers `:followed_update`.
 8. Register the followed type and the root type with Recording Studio API so `follow`, `unfollow`, `followers`, and `follows` appear. Do not register `notify_followers`. This gem registers those capability actions in `recording_studio_followable.register_api` before Rails `:finisher_hook`, so they exist when `after_initialize` runs (including Recording Studio MCP catalog `validate!`).
 
@@ -121,11 +121,12 @@ RecordingStudioFollowable.unfollow(target: page_recording, root: workspace_recor
 RecordingStudioFollowable.follows(root: workspace_recording, actor: current_user)
 RecordingStudioFollowable.follows(root: workspace_recording, actor: current_user, limit: 25, cursor: next_cursor)
 RecordingStudioFollowable.followers(recording: page_recording, actor: current_user)
+RecordingStudioFollowable.followers(recording: page_recording, actor: current_user, limit: 25, cursor: next_cursor)
 ```
 
 `target` and `root` can be a Recording Studio recording or the recordable it wraps. The Follow always sits under the root, like a list. Follow and unfollow are idempotent. One kept Follow exists per root and target.
 
-Without `limit`, `follows` returns the full relation, newest first (`created_at`, then `id`). With `limit`, it returns a `FollowsPage` of that slice plus `next_cursor` for the next keyset page.
+Without `limit` or `cursor`, `follows` and `followers` return the full relation, newest first (`created_at`, then `id`). Pass `limit`, or `cursor`, and the method returns a `FollowsPage` of that slice plus `next_cursor` for the next keyset page. A cursor with no limit uses `config.page_size`.
 
 The actor needs Accessible `:view` on the follow root to create, list, or remove Follows. Listing a recording's followers also needs `:view` on that recording. Listing follows needs `:view` on the follow root.
 
@@ -175,6 +176,52 @@ RecordingStudioFollowable.configure do |config|
   config.empty_state_icon = :bell
 end
 ```
+
+## Followers tab
+
+`/follows?tab=followers` lists kept Follows whose target is `config.followers_recording`. The default is the open workspace from `config.current_root`. Rows are read only. The title is the following workspace's name. The link is that workspace's page when Rails can build it. Otherwise the row is plain text. The list sits in one card, in the first column of a two-column `FlatPack::Grid`, the same way Following does. The second column is empty. On a phone the grid is one column. An empty list uses `FlatPack::EmptyState`, `config.followers_empty_state_title` (default "Nobody is following yet."), and `config.empty_state_icon`. The empty panel is not inside the card.
+
+Each row can lead with an avatar. `config.followed_avatar` is the Following list. `config.follower_avatar` is the Followers list. Each is a callable that receives the follow recording. Return an image URL, or a hash of `src`, `alt`, `name`, `initials`, and `icon`. A name with no image becomes initials. Return nil, `""`, or `{}` for no avatar. Leave the config unset and the row is text only. A raised error is treated as no avatar. The row renders `FlatPack::Avatar` at size `:sm`, circle shape, in `FlatPack::List::Item`'s `leading` slot.
+
+```ruby
+config.followed_avatar = ->(follow_recording) {
+  { name: follow_recording.recordable.target_recording.recordable.title }
+}
+config.follower_avatar = ->(follow_recording) {
+  recordable = follow_recording.root_recording.recordable
+  recordable.try(:avatar_url).presence || { name: recordable.name }
+}
+```
+
+A press center host points the tab at the press center and names each row from the workspace that follows it:
+
+```ruby
+RecordingStudioFollowable.configure do |config|
+  config.followers_recording = ->(controller) { controller.current_press_center_recording }
+  config.follower_label = ->(follow_recording) { follow_recording.root_recording.recordable.name }
+  config.follower_url = ->(follow_recording) { workspace_path(follow_recording.root_recording.recordable) }
+end
+```
+
+The heading and the line under it come from the default layout. `content_for :title` is the heading. `content_for :subtitle` is the line under it, drawn by `FlatPack::PageTitle`. Leave `config.title` unset and Following reads `follows.title` ("Follow") and Followers reads `follows.followers_title` ("Followers"). Set a string and both tabs use it. Set a callable that receives the controller when the tabs need different headings. `controller.params[:tab]` is `"followers"` on that tab. Leave `config.subtitle` unset and nothing renders. The locale default `follows.subtitle` is blank. A string or a callable sets the subtitle. `""` hides it. `nil` restores the default. Translate a heading by editing those locale keys, or by passing `I18n.t` from the callable.
+
+```ruby
+config.title = ->(controller) {
+  controller.params[:tab].to_s == "followers" ? I18n.t("press.followers") : I18n.t("press.follow")
+}
+config.subtitle = ->(_controller) { I18n.t("press.follows_subtitle") }
+```
+
+Following and Followers are two `register_page_nav` links, role `:secondary`, in the default bucket. Core's layout draws that bucket in the top right. `flat_pack_page_nav` only draws the back button. The open link sets `aria-current="page"`. Flatpack does not give a registered link a `current:` flag, so the button has no selected paint. The heading shows which list is open. `config.followers_tab = false` registers nothing and leaves the back button only.
+
+A line under the heading describes the open list. `config.following_description` defaults to "What you follow". `config.followers_description` defaults to "Who follows you". Both strings live in the gem locale. Set a string, or a callable that receives the controller, to replace one. Set `""` to hide that line. That line is separate from the subtitle.
+
+```ruby
+config.following_description = "Press centers you follow"
+config.followers_description = ->(_controller) { I18n.t("press_centers.followers_description") }
+```
+
+`config.followers_tab = false` hides the switcher. `/follows` stays the Following list. The following line still shows unless `following_description` is blank.
 
 ## Signed-out follow
 
@@ -276,11 +323,11 @@ Dummy screenshots from this version:
 - Home: one title and `follow_button` for Getting Started, using the default look
 - A page show uses `follow: { style: :ghost, label: "Watch" }` and `following: { style: :ghost, label: "Watching" }`
 - Following dropdown: Unfollow with `minus-circle`
-- `/recording_studio_followable/follows`: engine Following page, one divided `FlatPack::List`, titles link, each row uses `follow_button`, `PaginationInfinite` as you scroll. An empty list uses `FlatPack::EmptyState` and the default empty-list copy
+- `/recording_studio_followable/follows`: core's default layout, with the history back button. The dummy sets the heading to "Pages you follow" on Following and "People who follow you" on Followers, with the subtitle "Newest first". Leave `config.title` and `config.subtitle` unset and the heading is "Follow" or "Followers" with no subtitle. Each row leads with an avatar of the item's number. Leave `followed_avatar` and `follower_avatar` unset and the rows are text only. Following and Followers sit in the top right of the nav. The back button stays on the left. The open link has `aria-current="page"` and no selected paint. A short line under the heading reads "What you follow" or "Who follows you". Below that, a `FlatPack::Grid` (`cols: 2`) puts the list in column one. Column two is empty. A phone shows one column. Each list is one `FlatPack::Card` (`padding: :none`, `border: :default`) around a divided `FlatPack::List`. Titles link. Following rows use `follow_button`. `PaginationInfinite` appends the next page into that list, still in column one. Followers is the same list without Unfollow. An empty list uses `FlatPack::EmptyState` outside the card, in the same column
 - `/notifications`: inbox from Recording Studio Notifications
 
 Alice (`alice@example.com`), Bob, and Charlie share Client Workspace. Getting Started lives in Studio Workspace.
 
 ## Version
 
-The gem version is `0.12.0`.
+The gem version is `0.13.0`.

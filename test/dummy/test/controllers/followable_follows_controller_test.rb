@@ -21,6 +21,10 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     end
     sign_in @admin
     Current.actor = @admin
+    RecordingStudioFollowable.configuration.title = nil
+    RecordingStudioFollowable.configuration.subtitle = nil
+    RecordingStudioFollowable.configuration.followed_avatar = nil
+    RecordingStudioFollowable.configuration.follower_avatar = nil
     load Rails.root.join("db/seeds.rb")
     @page = Page.find_by!(title: "Getting Started")
     @page_recording = RecordingStudio::Recording.find_by!(recordable: @page)
@@ -33,6 +37,18 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     RecordingStudioFollowable.configuration.empty_state_title = nil
     RecordingStudioFollowable.configuration.empty_state_description = nil
     RecordingStudioFollowable.configuration.empty_state_icon = :bookmark
+    RecordingStudioFollowable.configuration.followers_tab = nil
+    RecordingStudioFollowable.configuration.followers_recording = nil
+    RecordingStudioFollowable.configuration.follower_label = nil
+    RecordingStudioFollowable.configuration.follower_url = nil
+    RecordingStudioFollowable.configuration.followers_empty_state_title = nil
+    RecordingStudioFollowable.configuration.following_description = nil
+    RecordingStudioFollowable.configuration.followers_description = nil
+    RecordingStudioFollowable.configuration.title = nil
+    RecordingStudioFollowable.configuration.subtitle = nil
+    RecordingStudioFollowable.configuration.followed_avatar = nil
+    RecordingStudioFollowable.configuration.follower_avatar = nil
+    RecordingStudioFollowable.configuration.page_size = RecordingStudioFollowable::Configuration::DEFAULT_PAGE_SIZE
   end
 
   test "html follow of a trashed page is refused" do
@@ -201,6 +217,8 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "/pages/#{@page.id}"
     assert_includes response.body, "Unfollow"
     assert_includes response.body, "flat-pack-list-divided"
+    assert_follows_list_card
+    assert_follows_page_grid
     refute_includes response.body, "Pages this workspace is watching."
     refute_includes response.body, "fp-empty-state"
     assert_equal 1, response.body.scan(/<h1[\s>]/i).length
@@ -214,6 +232,8 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_empty_state "You haven't followed anything yet."
+    assert_select ".fp-card", count: 0
+    assert_follows_page_grid
     refute_includes response.body, "Nothing on the list yet"
     refute_includes response.body, "flat-pack--pagination-infinite"
 
@@ -279,6 +299,49 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "follows rows omit an avatar until the host returns one" do
+    switch_to_client_workspace
+    RecordingStudioFollowable.follow(target: @page_recording, root: @client, actor: @admin)
+    studio = RecordingStudio.root_recording_for(Workspace.find_by!(name: "Studio Workspace"))
+    RecordingStudioFollowable.follow(target: @client, root: studio, actor: @admin)
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "span[class*='avatar-background-color']", count: 0
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "span[class*='avatar-background-color']", count: 0
+
+    RecordingStudioFollowable.configuration.followed_avatar = ->(_follow) { "   " }
+    RecordingStudioFollowable.configuration.follower_avatar = ->(_follow) { {} }
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "span[class*='avatar-background-color']", count: 0
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "span[class*='avatar-background-color']", count: 0
+
+    RecordingStudioFollowable.configuration.followed_avatar = ->(_follow) { raise "no image" }
+    RecordingStudioFollowable.configuration.follower_avatar = ->(_follow) { nil }
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "span[class*='avatar-background-color']", count: 0
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "span[class*='avatar-background-color']", count: 0
+  end
+
   test "index paginates newest first and the next xhr slice returns the rest" do
     list_root = RecordingStudio.create_root_recording!(Workspace.create!(name: "Follow list #{SecureRandom.hex(4)}"), actor: @admin)
     RecordingStudioAccessible.bootstrap_owner_access!(recording: list_root, actor: @admin)
@@ -296,6 +359,9 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
       RecordingStudioFollowable.follow(target: recording, root: list_root, actor: @admin)
     end
     RecordingStudioFollowable.configuration.page_size = 2
+    RecordingStudioFollowable.configuration.followed_avatar = lambda { |follow|
+      { name: follow.recordable.target_recording.recordable.title }
+    }
 
     get recording_studio_followable.follows_path
 
@@ -303,9 +369,15 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Charlie"
     assert_includes response.body, "Bravo"
     refute_includes response.body, "Alpha"
+    assert_select "span", text: "Ch"
+    assert_select "span", text: "Br"
+    assert_select "span", text: "Al", count: 0
     assert_includes response.body, "data-pagination-content"
     assert_includes response.body, "flat-pack-list-divided"
     assert_includes response.body, "flat-pack--pagination-infinite"
+    assert_follows_list_card
+    assert_follows_page_grid
+    assert_select ".fp-grid__item [data-controller='flat-pack--pagination-infinite']", count: 1
     cursor = CGI.unescape(CGI.unescapeHTML(response.body[/cursor=([^"&]+)/, 1].to_s))
     assert cursor.present?
 
@@ -315,16 +387,335 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Alpha"
     refute_includes response.body, "Charlie"
+    assert_select "span", text: "Al"
+    assert_select "span", text: "Ch", count: 0
     assert_includes response.body, "flat-pack-list-divided"
+    assert_follows_list_card
+    refute_includes response.body, "md:grid-cols-2"
+    refute_includes response.body, "data-recording-studio-default-layout"
     refute_includes response.body, "flat-pack--pagination-infinite"
   ensure
     RecordingStudioFollowable.configuration.page_size = RecordingStudioFollowable::Configuration::DEFAULT_PAGE_SIZE
+  end
+
+  test "tab description uses the locale, an override, a callable, or nothing" do
+    switch_to_client_workspace
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "p.fp-text", text: "What you follow"
+    assert_select "p.fp-text", text: "Who follows you", count: 0
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "p.fp-text", text: "Who follows you"
+    assert_select "p.fp-text", text: "What you follow", count: 0
+
+    RecordingStudioFollowable.configuration.following_description = "  Press centers you follow  "
+    RecordingStudioFollowable.configuration.followers_description = lambda { |controller|
+      "Workspaces that follow #{controller.class.name}"
+    }
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "p.fp-text", text: "Press centers you follow"
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "p.fp-text", text: "Workspaces that follow RecordingStudioFollowable::FollowsController"
+
+    RecordingStudioFollowable.configuration.following_description = ""
+    RecordingStudioFollowable.configuration.followers_description = "   "
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "p.fp-text", count: 0
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "p.fp-text", count: 0
+  end
+
+  test "follows page title and subtitle come from config" do
+    switch_to_client_workspace
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "h1", text: "Follow"
+    assert_select "p.fp-type-body--lg", count: 0
+    assert_select "p.fp-text", text: "What you follow"
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "h1", text: "Followers"
+    assert_select "p.fp-type-body--lg", count: 0
+
+    RecordingStudioFollowable.configuration.title = "  Press follows  "
+    RecordingStudioFollowable.configuration.subtitle = "  Newest first  "
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "h1", text: "Press follows"
+    assert_select "p.fp-type-body--lg", text: "Newest first"
+    assert_select "p.fp-text", text: "What you follow"
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "h1", text: "Press follows"
+    assert_select "p.fp-type-body--lg", text: "Newest first"
+    assert_select "p.fp-text", text: "Who follows you"
+
+    RecordingStudioFollowable.configuration.title = lambda { |controller|
+      controller.params[:tab].to_s == "followers" ? "Who follows #{controller.class.name}" : "Your follows"
+    }
+    RecordingStudioFollowable.configuration.subtitle = lambda { |controller|
+      controller.params[:tab].to_s == "followers" ? "Follower line" : "Following line"
+    }
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "h1", text: "Your follows"
+    assert_select "p.fp-type-body--lg", text: "Following line"
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "h1", text: "Who follows RecordingStudioFollowable::FollowsController"
+    assert_select "p.fp-type-body--lg", text: "Follower line"
+
+    RecordingStudioFollowable.configuration.subtitle = ""
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "h1", text: "Your follows"
+    assert_select "p.fp-type-body--lg", count: 0
+
+    RecordingStudioFollowable.configuration.subtitle = "   "
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "p.fp-type-body--lg", count: 0
+
+    RecordingStudioFollowable.configuration.title = nil
+    RecordingStudioFollowable.configuration.subtitle = nil
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "h1", text: "Follow"
+    assert_select "p.fp-type-body--lg", count: 0
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "h1", text: "Followers"
+    assert_select "p.fp-type-body--lg", count: 0
+  end
+
+  test "follows page links the Following and Followers tabs" do
+    switch_to_client_workspace
+
+    get recording_studio_followable.follows_path
+
+    assert_response :success
+    assert_select "h1", text: "Follow"
+    assert_follows_default_layout
+    assert_follows_tab_switcher(selected: "Following")
+    assert_select "p.fp-text", text: "What you follow"
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_follows_tab_switcher(selected: "Followers")
+    assert_select "p.fp-text", text: "Who follows you"
+
+    get recording_studio_followable.follows_path(tab: "nope")
+
+    assert_response :success
+    assert_select "h1", text: "Follow"
+  end
+
+  test "followers tab lists who follows the current root without unfollow" do
+    switch_to_client_workspace
+    studio = RecordingStudio.root_recording_for(Workspace.find_by!(name: "Studio Workspace"))
+    RecordingStudioFollowable.follow(target: @client, root: studio, actor: @admin)
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "h1", text: "Followers"
+    assert_follows_default_layout
+    assert_select "a[href=?][aria-current=page]", recording_studio_followable.follows_path(tab: "followers"), text: "Followers"
+    assert_includes response.body, "Studio Workspace"
+    assert_follows_list_card
+    assert_follows_page_grid
+    refute_includes response.body, "Unfollow"
+    refute_includes response.body, "flat-pack--pagination-infinite"
+  end
+
+  test "followers tab has its own empty state and reuses the empty icon" do
+    private_root = RecordingStudio.root_recording_for(Workspace.find_by!(name: "Private Workspace"))
+    switch_to_workspace(private_root)
+    RecordingStudioFollowable.configuration.empty_state_icon = :bell
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_empty_state "Nobody is following yet.", icon: :bell
+    assert_select ".fp-card", count: 0
+    assert_follows_page_grid
+    refute_includes response.body, "You haven't followed anything yet."
+    refute_includes response.body, "Unfollow"
+
+    RecordingStudioFollowable.configuration.followers_empty_state_title = "No one is watching."
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_empty_state "No one is watching.", icon: :bell
+  end
+
+  test "followers_tab false keeps the following page and hides the followers tab" do
+    switch_to_client_workspace
+    RecordingStudioFollowable.follow(target: @page_recording, root: @client, actor: @admin)
+    RecordingStudioFollowable.configuration.followers_tab = false
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_select "h1", text: "Follow"
+    assert_includes response.body, "Getting Started"
+    assert_includes response.body, "Unfollow"
+    assert_select "a", text: "Followers", count: 0
+    assert_select "nav.flat-pack-page-nav button[aria-label='Go back']", count: 1
+    refute_includes response.body, "Nobody is following yet."
+  end
+
+  test "followers tab uses the configured recording, label, and url" do
+    private_root = RecordingStudio.root_recording_for(Workspace.find_by!(name: "Private Workspace"))
+    switch_to_workspace(private_root)
+    RecordingStudioFollowable.follow(target: @page_recording, root: @client, actor: @admin)
+    RecordingStudioFollowable.configuration.followers_recording = ->(_context) { @page_recording }
+    RecordingStudioFollowable.configuration.follower_label = lambda { |follow|
+      "Fan #{follow.root_recording.recordable.name}"
+    }
+    RecordingStudioFollowable.configuration.follower_url = ->(_follow) { "/pages/#{@page.id}" }
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_includes response.body, "Fan Client Workspace"
+    assert_includes response.body, "/pages/#{@page.id}"
+    refute_includes response.body, "Unfollow"
+    refute_includes response.body, "Getting Started"
+  end
+
+  test "followers tab paginates newest first and the next xhr slice returns the rest" do
+    list_root = RecordingStudio.create_root_recording!(
+      Workspace.create!(name: "Followed root #{SecureRandom.hex(4)}"),
+      actor: @admin
+    )
+    RecordingStudioAccessible.bootstrap_owner_access!(recording: list_root, actor: @admin)
+    switch_to_workspace(list_root)
+    names = %w[Alpha Bravo Charlie]
+    names.each_with_index do |name, index|
+      root = RecordingStudio.create_root_recording!(Workspace.create!(name: "#{name} #{SecureRandom.hex(2)}"), actor: @admin)
+      RecordingStudioAccessible.bootstrap_owner_access!(recording: root, actor: @admin)
+      follow = RecordingStudioFollowable.follow(target: list_root, root: root, actor: @admin)
+      follow.update_columns(created_at: index.hours.ago)
+    end
+    RecordingStudioFollowable.configuration.page_size = 2
+    RecordingStudioFollowable.configuration.follower_avatar = lambda { |follow|
+      "https://cdn.example/#{follow.root_recording.recordable.name.split.first}.png"
+    }
+
+    get recording_studio_followable.follows_path(tab: "followers")
+
+    assert_response :success
+    assert_includes response.body, "Alpha"
+    assert_includes response.body, "Bravo"
+    refute_includes response.body, "Charlie"
+    assert_select "img[src=?]", "https://cdn.example/Alpha.png"
+    assert_select "img[src=?]", "https://cdn.example/Bravo.png"
+    assert_select "img[src=?]", "https://cdn.example/Charlie.png", count: 0
+    refute_includes response.body, "Unfollow"
+    assert_includes response.body, "tab=followers"
+    assert_includes response.body, "flat-pack--pagination-infinite"
+    assert_follows_list_card
+    assert_follows_page_grid
+    assert_select ".fp-grid__item [data-controller='flat-pack--pagination-infinite']", count: 1
+    cursor = CGI.unescape(CGI.unescapeHTML(response.body[/cursor=([^"&]+)/, 1].to_s))
+    assert cursor.present?
+
+    get recording_studio_followable.follows_path(tab: "followers", cursor: cursor),
+        headers: { "X-Requested-With" => "XMLHttpRequest" }
+
+    assert_response :success
+    assert_includes response.body, "Charlie"
+    refute_includes response.body, "Alpha"
+    assert_select "img[src=?]", "https://cdn.example/Charlie.png"
+    assert_select "img[src=?]", "https://cdn.example/Alpha.png", count: 0
+    refute_includes response.body, "Unfollow"
+    assert_follows_list_card
+    refute_includes response.body, "md:grid-cols-2"
+    refute_includes response.body, "flat-pack--pagination-infinite"
   end
 
   private
 
   def switch_to_client_workspace
     switch_to_workspace(@client)
+  end
+
+  def assert_follows_list_card
+    assert_select ".fp-card.border[data-fp-card-padding=none] > ul[data-pagination-content].flat-pack-list-divided", count: 1
+    assert_select ".fp-card [data-controller='flat-pack--pagination-infinite']", count: 0
+  end
+
+  def assert_follows_tab_switcher(selected:)
+    following = recording_studio_followable.follows_path
+    followers = recording_studio_followable.follows_path(tab: "followers")
+    active = selected == "Followers" ? followers : following
+    quiet = selected == "Followers" ? following : followers
+    [".fp-button-group-menu__row", ".fp-button-group-menu__panel"].each do |slot|
+      assert_select ".fp-top-nav__right #{slot} a[href=?]", following, text: "Following", count: 1
+      assert_select ".fp-top-nav__right #{slot} a[href=?]", followers, text: "Followers", count: 1
+      assert_select ".fp-top-nav__right #{slot} a[href=?][aria-current=page]", active, text: selected, count: 1
+      assert_select ".fp-top-nav__right #{slot} a[href=?][aria-current=page]", quiet, count: 0
+    end
+    assert_select ".fp-top-nav__left a", text: "Followers", count: 0
+    assert_select ".fp-top-nav__right a.fp-button-current", count: 0
+  end
+
+  def assert_follows_default_layout
+    assert_select "body[data-recording-studio-default-layout=true]", count: 1
+    assert_select "nav.flat-pack-page-nav[aria-label='Page navigation'][data-controller='flat-pack--page-nav']", count: 1
+    assert_select "nav.flat-pack-page-nav button[aria-label='Go back']", count: 1
+  end
+
+  def assert_follows_page_grid
+    assert_select ".grid.grid-cols-1" do |grids|
+      assert_equal 1, grids.length
+      assert_includes grids.first["class"], "md:grid-cols-2"
+      assert_select grids.first, ".fp-grid__item", count: 1
+    end
+    assert_select ".grid h1", count: 0
+    assert_select ".grid p.fp-text", count: 0
+    assert_select ".grid a[href=?]", recording_studio_followable.follows_path, count: 0
+    assert_select ".grid a[href=?]", recording_studio_followable.follows_path(tab: "followers"), count: 0
   end
 
   def assert_empty_state(title, description: nil, icon: :bookmark)

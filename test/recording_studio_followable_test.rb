@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioFollowableTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.12.0", ::RecordingStudioFollowable::VERSION
+    assert_equal "0.13.0", ::RecordingStudioFollowable::VERSION
   end
 
   def test_engine_exists
@@ -312,16 +312,46 @@ class RecordingStudioFollowableTest < Minitest::Test
 
     refute File.exist?(File.expand_path("dummy/app/views/follows/index.html.erb", __dir__))
     refute File.exist?(File.expand_path("dummy/app/controllers/follows_controller.rb", __dir__))
-    assert_includes view_source, "recording_studio_followable.follows.title"
+    assert_includes view_source, "follows_page_title"
+    assert_includes view_source, "content_for :title"
+    assert_includes view_source, "follows_page_subtitle"
+    assert_includes view_source, "content_for :subtitle"
+    helper_source = File.read(File.expand_path("../app/helpers/recording_studio_followable/follows_helper.rb", __dir__))
+    assert_includes helper_source, "recording_studio_followable.follows.title"
+    assert_includes helper_source, "recording_studio_followable.follows.followers_title"
+    assert_includes view_source, "flat_pack_page_nav(round: true, style: :default) do |nav|"
+    assert_includes view_source, "nav.with_back"
+    assert_includes view_source, "register_page_nav"
+    refute_includes view_source, "nav.with_item"
+    refute_includes view_source, "FlatPack::SegmentedButtons"
+    refute_includes view_source, "FlatPack::PageTitle::Component"
     assert_includes view_source, "follows_empty_state"
-    refute_includes view_source, "FlatPack::Text::Component"
+    assert_includes view_source, "follows_tab_description"
+    assert_includes view_source, "FlatPack::Grid::Component.new(cols: 2, align: :start)"
+    assert_includes view_source, "grid.with_item"
+    assert view_source.index("follows_tab_description") < view_source.index("FlatPack::Grid::Component")
+    assert_includes view_source, "FlatPack::Text::Component.new(text: description, size: :sm, style: :muted)"
     refute_includes view_source, "Pages this workspace is watching."
     rows = File.read(File.expand_path("../app/views/recording_studio_followable/follows/_rows.html.erb", __dir__))
     assert_includes rows, "follow_target_url("
     assert_includes rows, "follow_button("
+    assert_includes rows, "FlatPack::Card::Component.new(padding: :none, border: :default"
     assert_includes rows, "FlatPack::List::Component.new(divider: true"
     assert_includes rows, "FlatPack::List::Item"
+    assert_includes rows, "follow_row_avatar(follow_recording, source: :followed)"
     assert_includes rows, "FlatPack::PaginationInfinite::Component"
+    follower_rows = File.read(
+      File.expand_path("../app/views/recording_studio_followable/follows/_follower_rows.html.erb", __dir__)
+    )
+    refute_includes view_source, "SegmentedButtons"
+    assert_includes view_source, "followers_empty_state"
+    assert_includes follower_rows, "FlatPack::Card::Component.new(padding: :none, border: :default"
+    assert_includes follower_rows, "FlatPack::List::Component.new(divider: true"
+    assert_includes follower_rows, "FlatPack::Link::Component"
+    assert_includes follower_rows, "follow_row_avatar(follow_recording, source: :follower)"
+    assert_includes follower_rows, "FlatPack::PaginationInfinite::Component"
+    assert_includes follower_rows, 'tab: "followers"'
+    refute_includes follower_rows, "follow_button"
   end
 
   def test_dummy_does_not_ship_template_starter_docs
