@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-03
+
+### Added
+- `RecordingStudioFollowable::Api.override_openapi` stores optional `tag_suffix` for one recordable type, next to title and description. MCP docs read that suffix from the registered action's `openapi_for(type:, action:)` overlay.
+
+### Upgrade notes
+- Bump to `0.14.1`. No Followable migration.
+- Pass `tag_suffix:` on `override_openapi` when a type's follow actions should sit in their own docs group. Title and description are still required. Leaving `tag_suffix` off keeps today's overlay.
+
 ## [0.14.0] - 2026-12-03
 
 ### BREAKING

@@ -86,16 +86,17 @@ end
 
 ## Per-type action copy
 
-`override_openapi` sets the OpenAPI title and description for `follow`, `unfollow`, or `followers` on one recordable type. That override replaces the shared HTTP title and description, and that type's named MCP tool uses the same title and description. Without an override, the HTTP description and the MCP description differ. Summary and `root_id` stay the shared HTTP copy. `notify_followers` stays off HTTP and MCP.
+`override_openapi` sets the OpenAPI title and description for `follow`, `unfollow`, or `followers` on one recordable type. Optional `tag_suffix` is the docs-group label. That override replaces the shared HTTP title and description, and that type's named MCP tool uses the same title and description. MCP reads `tag_suffix` from the registered action's `openapi_for(type:, action:)` overlay. Without an override, the HTTP description and the MCP description differ. Summary and `root_id` stay the shared HTTP copy. `notify_followers` stays off HTTP and MCP.
 
-Pass the recordable class name MCP sends as `recordable_type`. An unknown action name raises `ArgumentError`.
+Pass the recordable class name MCP sends as `recordable_type`. Title and description are required. An unknown action name raises `ArgumentError`.
 
 ```ruby
 RecordingStudioFollowable::Api.override_openapi(
   type: "RecordingStudioPressCenters::PressCenter",
   action: :follow,
   title: "Follow press center",
-  description: "Follow this press center from a workspace."
+  description: "Follow this press center from a workspace.",
+  tag_suffix: "Press Center Follows"
 )
 
 RecordingStudioFollowable::Api.override_openapi(
@@ -331,4 +332,4 @@ Alice (`alice@example.com`), Bob, and Charlie share Client Workspace. Getting St
 
 ## Version
 
-The gem version is `0.14.0`.
+The gem version is `0.14.1`.

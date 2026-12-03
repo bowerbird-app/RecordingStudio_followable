@@ -30,6 +30,10 @@ class ApiOpenapiOverrideTest < Minitest::Test
     assert_equal "Follow press center", follow.fetch(:title)
     assert_equal "Follow this press center from a workspace.", follow.fetch(:description)
     assert_equal "Create a follow from a workspace.", follow.fetch(:summary)
+    refute follow.key?(:tag_suffix)
+
+    stored = RecordingStudioFollowable::Api::OpenapiOverrides.fetch(PRESS_CENTER, :follow)
+    refute stored.key?(:tag_suffix)
 
     page = RecordingStudioFollowable::Api.openapi_for(type: "Page", action: :follow)
     assert_equal "Follow a recording", page.fetch(:title)
@@ -89,5 +93,27 @@ class ApiOpenapiOverrideTest < Minitest::Test
         description: "Follow this press center from a workspace."
       )
     end
+  end
+
+  def test_override_stores_tag_suffix_for_that_type
+    RecordingStudioFollowable::Api.override_openapi(
+      type: PRESS_CENTER,
+      action: :follow,
+      title: "Follow press center",
+      description: "Follow this press center from a workspace.",
+      tag_suffix: "Press Center Follows"
+    )
+
+    stored = RecordingStudioFollowable::Api::OpenapiOverrides.fetch(PRESS_CENTER, :follow)
+    follow = RecordingStudioFollowable::Api.openapi_for(type: PRESS_CENTER, action: :follow)
+    page = RecordingStudioFollowable::Api.openapi_for(type: "Page", action: :follow)
+
+    assert_equal "Press Center Follows", stored.fetch(:tag_suffix)
+    assert_equal "Follow press center", stored.fetch(:title)
+    assert_equal "Follow this press center from a workspace.", stored.fetch(:description)
+    assert_equal "Press Center Follows", follow.fetch(:tag_suffix)
+    assert_equal "Follow press center", follow.fetch(:title)
+    refute page.key?(:tag_suffix)
+    assert_equal "Follow a recording", page.fetch(:title)
   end
 end
