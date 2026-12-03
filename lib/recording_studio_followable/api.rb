@@ -54,8 +54,8 @@ module RecordingStudioFollowable
       )
     end
 
-    def override_openapi(type:, action:, title:, description:)
-      OpenapiOverrides.store(type: type, action: action, title: title, description: description)
+    def override_openapi(type:, action:, **overrides)
+      OpenapiOverrides.store(type: type, action: action, **overrides)
     end
 
     def openapi_for(type:, action:)

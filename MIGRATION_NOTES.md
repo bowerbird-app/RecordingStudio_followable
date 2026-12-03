@@ -1,5 +1,11 @@
 # Development notes
 
+## Host upgrade to 0.12.1
+
+No Followable migration.
+
+`RecordingStudioFollowable::Api.override_openapi(type:, action:, **overrides)` still requires `title` and `description`. Optional `tag_suffix` is the docs-group label MCP reads from the registered action's `openapi_for(type:, action:)` overlay. Omit it and the overlay stays title and description only.
+
 ## Host upgrade to 0.12.0
 
 No Followable migration.
