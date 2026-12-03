@@ -4,22 +4,20 @@
 <% content_for :subtitle, page_subtitle if page_subtitle %>
 <% flat_pack_page_nav(round: true, style: :default) do |nav| %>
   <% nav.with_back %>
-  <% if show_followers_tab? %>
-    <% nav.with_item do %>
-      <% render FlatPack::SegmentedButtons::Component.new do |group| %>
-        <% group.button(
-          text: t("recording_studio_followable.follows.tab_following"),
-          href: follows_path,
-          selected: !followers_page?
-        ) %>
-        <% group.button(
-          text: t("recording_studio_followable.follows.tab_followers"),
-          href: follows_path(tab: "followers"),
-          selected: followers_page?
-        ) %>
-      <% end %>
-    <% end %>
-  <% end %>
+<% end %>
+<% if show_followers_tab? %>
+  <% register_page_nav(
+    t("recording_studio_followable.follows.tab_following"),
+    follows_path,
+    role: :secondary,
+    aria: (followers_page? ? nil : { current: "page" })
+  ) %>
+  <% register_page_nav(
+    t("recording_studio_followable.follows.tab_followers"),
+    follows_path(tab: "followers"),
+    role: :secondary,
+    aria: (followers_page? ? { current: "page" } : nil)
+  ) %>
 <% end %>
 
 <div class="flex w-full flex-col gap-6">

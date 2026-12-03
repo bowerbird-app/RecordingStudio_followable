@@ -688,10 +688,16 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
   def assert_follows_tab_switcher(selected:)
     following = recording_studio_followable.follows_path
     followers = recording_studio_followable.follows_path(tab: "followers")
-    assert_select ".fp-top-nav__left nav.flat-pack-page-nav a[href=?]", following, text: "Following", count: 1
-    assert_select ".fp-top-nav__left nav.flat-pack-page-nav a[href=?]", followers, text: "Followers", count: 1
-    assert_select ".fp-top-nav__right a", text: "Followers", count: 0
-    assert_select "a[href=?][aria-current=page]", (selected == "Followers" ? followers : following), text: selected, count: 1
+    active = selected == "Followers" ? followers : following
+    quiet = selected == "Followers" ? following : followers
+    [".fp-button-group-menu__row", ".fp-button-group-menu__panel"].each do |slot|
+      assert_select ".fp-top-nav__right #{slot} a[href=?]", following, text: "Following", count: 1
+      assert_select ".fp-top-nav__right #{slot} a[href=?]", followers, text: "Followers", count: 1
+      assert_select ".fp-top-nav__right #{slot} a[href=?][aria-current=page]", active, text: selected, count: 1
+      assert_select ".fp-top-nav__right #{slot} a[href=?][aria-current=page]", quiet, count: 0
+    end
+    assert_select ".fp-top-nav__left a", text: "Followers", count: 0
+    assert_select ".fp-top-nav__right a.fp-button-current", count: 0
   end
 
   def assert_follows_default_layout

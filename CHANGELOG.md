@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Each tab's list sits in one `FlatPack::Card` with `padding: :none` and `border: :default`. Dividers run between rows, flush to that border. The next page appends into that same list. An empty list stays outside the card.
 - The card sits in the first column of a `FlatPack::Grid` (`cols: 2`). That preset is one column on a phone and two from the `md` breakpoint. The second column is empty. The title, tabs, and description stay full width above the grid. The next-page sentinel stays in the first column.
-- The Following and Followers switcher sits in the top nav, on the left beside the back button. `flat_pack_page_nav` keeps `with_back` and adds `FlatPack::SegmentedButtons` through `with_item`. The links and the selected tab are unchanged. `config.followers_tab = false` leaves the back button only. The description line stays under the heading.
+- Following and Followers are `register_page_nav` links with role `:secondary`. Core draws that bucket in the top right. `flat_pack_page_nav` only draws the back button. The open link sets `aria-current="page"`. Flatpack has no `current:` flag on a registered link, so the button has no selected paint. The heading shows which list is open. `config.followers_tab = false` registers nothing. The description line stays under the heading.
 - The `/follows` heading is "Follow", from `recording_studio_followable.follows.title`. The Followers tab heading stays "Followers". The tab labels are unchanged. The heading is `content_for :title` in core's default layout. `flat_pack_page_nav` supplies the history back button. A nil `config.layout` still resolves to that layout.
 
 ### Upgrade notes
