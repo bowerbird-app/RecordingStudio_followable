@@ -143,10 +143,10 @@ GIT
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_notifications.git
-  revision: 285fa7897ff5552c4debd01645a54ca6ede5be85
-  tag: v0.23.0
+  revision: be1bf1a4b6e2929b3ba8133004b2e5eef5bb926d
+  tag: v0.25.0
   specs:
-    recording_studio_notifications (0.23.0)
+    recording_studio_notifications (0.25.0)
       flat_pack (>= 0.1.353)
       rails (~> 8.1.0)
       recording_studio (>= 7.1, < 8.0)
@@ -193,11 +193,11 @@ GIT
 PATH
   remote: .
   specs:
-    recording_studio_followable (0.14.1)
+    recording_studio_followable (0.15.0)
       rails (~> 8.1.0)
       recording_studio (>= 7.0, < 8.0)
       recording_studio_accessible (>= 0.44.0, < 2.0)
-      recording_studio_notifications (>= 0.23.0, < 2.0)
+      recording_studio_notifications (>= 0.25.0, < 2.0)
       recording_studio_trashable (>= 0.17.0, < 2.0)
 
 GEM
@@ -366,7 +366,7 @@ GEM
     puma (8.1.0)
       nio4r (~> 2.0)
     racc (1.8.1)
-    rack (3.2.8)
+    rack (3.2.9)
     rack-session (2.1.2)
       base64 (>= 0.1.0)
       rack (>= 3.0.0)
@@ -508,7 +508,7 @@ DEPENDENCIES
   recording_studio_mcp (~> 0.45.2)!
   recording_studio_metrics (~> 0.10)!
   recording_studio_moveable (~> 6.1)!
-  recording_studio_notifications (~> 0.23)!
+  recording_studio_notifications (~> 0.25)!
   recording_studio_oauth!
   recording_studio_site_settings!
   recording_studio_trashable (~> 1.3)!
@@ -583,7 +583,7 @@ CHECKSUMS
   prism (1.9.0) sha256=7b530c6a9f92c24300014919c9dcbc055bf4cdf51ec30aed099b06cd6674ef85
   puma (8.1.0) sha256=86337ed8a60eb3f246c287b7ffd7cbb81dee5a2408b745e2c33e77760b7c2ac7
   racc (1.8.1) sha256=4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f
-  rack (3.2.8) sha256=1fecc85e463ebc7a2a945fff829ffcd549babeb1556384796fad946c28dc4ec7
+  rack (3.2.9) sha256=8235c1d08f0c461bedcff4413bbeba888173e5b09e1332ae951c98f0ee460dcc
   rack-session (2.1.2) sha256=595434f8c0c3473ae7d7ac56ecda6cc6dfd9d37c0b2b5255330aa1576967ffe8
   rack-test (2.3.0) sha256=b118d177cc002c572fc1b6fd8d19c9ed5881a36e8d6f689f9e618f9f861241e8
   rackup (2.3.1) sha256=6c79c26753778e90983761d677a48937ee3192b3ffef6bc963c0950f94688868
@@ -601,13 +601,13 @@ CHECKSUMS
   recording_studio_api (1.21.3)
   recording_studio_attachable (0.34.0)
   recording_studio_cache (0.8.0)
-  recording_studio_followable (0.14.1)
+  recording_studio_followable (0.15.0)
   recording_studio_icons (0.5.0)
   recording_studio_logs (0.9.0)
   recording_studio_mcp (0.45.2)
   recording_studio_metrics (0.10.0)
   recording_studio_moveable (6.1.0)
-  recording_studio_notifications (0.23.0)
+  recording_studio_notifications (0.25.0)
   recording_studio_oauth (0.25.1)
   recording_studio_site_settings (0.6.0)
   recording_studio_trashable (1.3.0)

@@ -25,8 +25,6 @@ class PagesController < ApplicationController
 
     RecordingStudioFollowable.notify_followers(
       @page_recording,
-      title_key: "dummy.notifications.followed_page.title",
-      body_key: "dummy.notifications.followed_page.body",
       params: { page: @page.title },
       url: page_path(@page),
       event_key: params[:event_key].presence || "dummy-#{Time.current.to_i}",

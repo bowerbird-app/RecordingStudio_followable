@@ -17,6 +17,9 @@ en:
       followed_update:
         label: Followed page
         description: Something happened on a page this workspace follows.
+        title: "%{page} has news"
+        body: Something new is up on this page.
+        trigger: Sent when a followed page has news.
     sign_in:
       title: Follow this page
       subtitle: We'll email you a code.

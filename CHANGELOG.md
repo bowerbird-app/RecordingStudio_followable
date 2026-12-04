@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-04
+
+### BREAKING
+- `NotifyFollowers.call(recording, url:, event_key:, params: {}, notification_type: :followed_update)` reads title and body from the registered notification type. `title:`, `body:`, `title_key:`, and `body_key:` raise `ArgumentError`. The message points at `register`.
+- `params` must match the type's declared list. A missing param raises `ArgumentError`. An unknown param raises `ArgumentError`.
+- Dummy registers `:followed_update` with `title_key`, `body_key`, `trigger_key`, `params: [:page]`, and `sample_params`. The trigger sentence is `recording_studio_followable.notifications.followed_update.trigger`.
+
+### Changed
+- `recording_studio_notifications` is `>= 0.25.0, < 2.0`. Development Gemfiles pin `~> 0.25` at tag `v0.25.0`.
+
+### Upgrade notes
+- Bump to `0.15.0`. No Followable migration. Notifications 0.25.0 has no migration.
+- Drain queued notify and fan-out jobs before deploy. A queued `NotifyJob` that still includes `title_key` raises. A job that sends after this release uses the registered copy.
+- Move `title_key`, `body_key`, and `trigger_key` onto `register`. Declare `params` and a `sample_params` hash that covers every param. `params` may be `[]`.
+- Delete `title_key:` and `body_key:` from `notify_followers`. Pass `params:` and `url:`.
+- Delete `config.strict_registration` if you set it. Notifications 0.25.0 removed that setting.
+
 ## [0.14.1] - 2026-12-03
 
 ### Added
