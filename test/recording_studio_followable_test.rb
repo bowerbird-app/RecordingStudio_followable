@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioFollowableTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.14.1", ::RecordingStudioFollowable::VERSION
+    assert_equal "0.15.0", ::RecordingStudioFollowable::VERSION
   end
 
   def test_engine_exists
@@ -16,7 +16,7 @@ class RecordingStudioFollowableTest < Minitest::Test
 
     assert_includes gemspec, 'spec.add_dependency "recording_studio", ">= 7.0", "< 8.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_accessible", ">= 0.44.0", "< 2.0"'
-    assert_includes gemspec, 'spec.add_dependency "recording_studio_notifications", ">= 0.23.0", "< 2.0"'
+    assert_includes gemspec, 'spec.add_dependency "recording_studio_notifications", ">= 0.25.0", "< 2.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_trashable", ">= 0.17.0", "< 2.0"'
   end
 
@@ -51,8 +51,8 @@ class RecordingStudioFollowableTest < Minitest::Test
     assert_gem_pin gemfile, "recording_studio_accessible", "~> 0.58",
                    "bowerbird-app/RecordingStudio_accessible", "v0.58.0"
     assert_gem_pin gemfile, "recording_studio_trashable", "~> 1.3", "bowerbird-app/RecordingStudio_trashable", "v1.3.0"
-    assert_gem_pin gemfile, "recording_studio_notifications", "~> 0.23",
-                   "bowerbird-app/RecordingStudio_notifications", "v0.23.0"
+    assert_gem_pin gemfile, "recording_studio_notifications", "~> 0.25",
+                   "bowerbird-app/RecordingStudio_notifications", "v0.25.0"
     assert_gem_pin gemfile, "recording_studio_root_switchable", "~> 0.17",
                    "bowerbird-app/RecordingStudio_root_switchable", "v0.17.0"
     assert_gem_pin gemfile, "recording_studio_metrics", "~> 0.10", "bowerbird-app/RecordingStudio_metrics", "v0.10.0"
@@ -91,8 +91,8 @@ class RecordingStudioFollowableTest < Minitest::Test
                    "bowerbird-app/RecordingStudio_metrics", "v0.10.0"
     assert_gem_pin root_gemfile, "recording_studio_moveable", "~> 6.1",
                    "bowerbird-app/RecordingStudio_moveable", "v6.1.0"
-    assert_gem_pin root_gemfile, "recording_studio_notifications", "~> 0.23",
-                   "bowerbird-app/RecordingStudio_notifications", "v0.23.0"
+    assert_gem_pin root_gemfile, "recording_studio_notifications", "~> 0.25",
+                   "bowerbird-app/RecordingStudio_notifications", "v0.25.0"
     assert_gem_pin root_gemfile, "recording_studio_trashable", "~> 1.3",
                    "bowerbird-app/RecordingStudio_trashable", "v1.3.0"
     assert_gem_pin root_gemfile, "flat_pack", "~> 0.2", "bowerbird-app/flatpack", "v0.2.0"

@@ -10,7 +10,7 @@ Add the gem and a compatible Notifications pin:
 
 ```ruby
 gem "recording_studio_followable", github: "bowerbird-app/RecordingStudio_followable"
-gem "recording_studio_notifications", "~> 0.23", github: "bowerbird-app/RecordingStudio_notifications", tag: "v0.23.0"
+gem "recording_studio_notifications", "~> 0.25", github: "bowerbird-app/RecordingStudio_notifications", tag: "v0.25.0"
 ```
 
 Then:
@@ -23,7 +23,7 @@ bin/rails generate recording_studio_notifications:migrations
 bin/rails db:migrate
 ```
 
-Requires Recording Studio 7 (`>= 7.0, < 8.0`), Trashable 0.17 or newer, Accessible 0.44 or newer, and Notifications 0.23 or newer. Create a root with `RecordingStudio.create_root_recording!(recordable, actor:)`. `root_recording_for` only finds one. Set `config.authorize_write` and leave `allow_unauthorized_writes` unset.
+Requires Recording Studio 7 (`>= 7.0, < 8.0`), Trashable 0.17 or newer, Accessible 0.44 or newer, and Notifications 0.25 or newer. Create a root with `RecordingStudio.create_root_recording!(recordable, actor:)`. `root_recording_for` only finds one. Set `config.authorize_write` and leave `allow_unauthorized_writes` unset.
 
 ## Host setup
 
@@ -43,7 +43,7 @@ include RecordingStudio::Capabilities::FollowParent.to
 
 5. Let Accessible `:view` on the follow root create and trash Follows. Dummy `authorize_write` treats Follow creates as `:view`. Trashable on Follow also uses `:view`.
 6. Mount the engine (`generate recording_studio_followable:install` does this). Then render `follow_button(recording)` on a host page. The helper uses the current root and actor, and the button updates in place over Turbo. Without JavaScript it redirects back. The follows page is `GET` on the mount's `/follows`. It has two tabs, Following and Followers. Following is what the open workspace follows. Followers is who follows the recording from `config.followers_recording` (the open workspace by default). Set `config.followers_tab = false` to keep the page as Following only. Set `config.current_root` to the open workspace (dummy uses `current_root_recording`). `follow_target_url(recording)` is the path for a followed item. It uses `polymorphic_path` on the recordable. Set `config.followed_url` when the host path is different. `config.page_size` (default 25) is the slice for either tab. `FlatPack::PaginationInfinite` fetches the next slice as you scroll. See Button look to change the style, icon, or label. An empty list renders `FlatPack::EmptyState`. See Empty list and Followers tab.
-7. Register a Notifications type with `scope: :root` before you call `notify_followers`. Pass `label_key:` and `description_key:` as full I18n keys. Do not resolve those keys at boot. Dummy registers `:followed_update` with keys under `recording_studio_followable.notifications.followed_update`.
+7. Register a Notifications type with `scope: :root` before you call `notify_followers`. Pass `label_key:`, `description_key:`, `title_key:`, `body_key:`, and `trigger_key:` as full I18n keys. Do not resolve those keys at boot. `trigger_key` is the "Sent when..." sentence. Also pass `params:` (an array, possibly empty) and `sample_params:` covering every declared param. Dummy registers `:followed_update` with keys under `recording_studio_followable.notifications.followed_update` and `params: [:page]`.
 8. Register the followed type and the root type with Recording Studio API so `follow`, `unfollow`, `followers`, and `follows` appear. Do not register `notify_followers`. This gem registers those capability actions in `recording_studio_followable.register_api` before Rails `:finisher_hook`, so they exist when `after_initialize` runs (including Recording Studio MCP catalog `validate!`).
 
 ## Admin
@@ -292,8 +292,6 @@ Ruby only:
 ```ruby
 RecordingStudioFollowable.notify_followers(
   page_recording,
-  title_key: "press_centers.notifications.kit.title",
-  body_key: "press_centers.notifications.kit.body",
   params: { kit: kit.name },
   url: published_kit_path,
   event_key: "kit-created-#{kit.id}",
@@ -308,7 +306,7 @@ Recipients are actors with a **direct** Accessible grant on the Follow's root. I
 
 The idempotency key is `followable/{follow_root_id}/{followed_recording_id}/{event_key}`. Notifications already unique that key per recipient. Two workspaces following the same item keep two inbox rows.
 
-`title_key`, `body_key`, and `params` must not be sensitive. Inbox visibility only checks access to the Follow's root. Someone with workspace access can read the rendered notice even if they cannot open the followed item. `body_key` is optional. `params` defaults to `{}`. `title:` and `body:` raise `ArgumentError`. A blank `title_key` raises `InvalidFollow`.
+Title, body, and `params` must not be sensitive. Inbox visibility only checks access to the Follow's root. Someone with workspace access can read the rendered notice even if they cannot open the followed item. Title and body come from the registered type. `params` must match that type's `params` list and defaults to `{}`. `title:`, `body:`, `title_key:`, and `body_key:` raise `ArgumentError`. A missing or unknown param raises `ArgumentError`.
 
 ## Dummy host app
 
@@ -332,4 +330,4 @@ Alice (`alice@example.com`), Bob, and Charlie share Client Workspace. Getting St
 
 ## Version
 
-The gem version is `0.14.1`.
+The gem version is `0.15.0`.

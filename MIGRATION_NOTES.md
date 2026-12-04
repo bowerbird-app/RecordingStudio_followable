@@ -1,5 +1,55 @@
 # Development notes
 
+## Host upgrade to 0.15.0
+
+Breaking. No Followable migration. Notifications 0.25.0 has no migration.
+
+`recording_studio_notifications` is `>= 0.25.0, < 2.0`.
+
+Drain queued notify and fan-out jobs before you deploy. A queued `NotifyJob` that still includes `title_key` raises. A job that sends after the new registration uses the registered copy.
+
+Before:
+
+```ruby
+RecordingStudioFollowable.notify_followers(
+  page_recording,
+  title_key: "press_centers.notifications.kit.title",
+  body_key: "press_centers.notifications.kit.body",
+  params: { kit: kit.name },
+  url: published_kit_path,
+  event_key: "kit-created-#{kit.id}"
+)
+```
+
+Register the type once, then send with `params:` and `url:`:
+
+```ruby
+RecordingStudioNotifications.notification_types.register(
+  :followed_update,
+  label_key: "press_centers.notifications.kit.label",
+  description_key: "press_centers.notifications.kit.description",
+  title_key: "press_centers.notifications.kit.title",
+  body_key: "press_centers.notifications.kit.body",
+  trigger_key: "press_centers.notifications.kit.trigger",
+  params: [:kit],
+  sample_params: { kit: "Spring kit" },
+  scope: :root
+)
+
+RecordingStudioFollowable.notify_followers(
+  page_recording,
+  params: { kit: kit.name },
+  url: published_kit_path,
+  event_key: "kit-created-#{kit.id}"
+)
+```
+
+`title:`, `body:`, `title_key:`, and `body_key:` on `notify_followers` raise `ArgumentError`. The message points at `register`. A missing or unknown param raises `ArgumentError`. `trigger_key` is a full I18n key for a "Sent when..." sentence. `sample_params` must include every name in `params`. `params` may be `[]`.
+
+Delete `config.strict_registration` if the host set it.
+
+Users 0.41 still registers OTP types without those keys and still calls `notify` with `title:`. The dummy registers the OTP copy in `test/dummy/config/initializers/recording_studio_user.rb` and drops `title`, `body`, `title_key`, and `body_key` before `notify`. A Users release that registers the copy can drop that shim.
+
 ## Host upgrade to 0.14.1
 
 No Followable migration.
@@ -22,7 +72,7 @@ Register the notification type with `label_key:` and `description_key:`. Those a
 
 Press Centers on main calls `notify_followers` with `title:` and `body:`. Change that call to the key form and pin `0.14.0`. Featured In hosts need the Notifications 0.23.0 migration. It deletes saved notifications.
 
-Users 0.41 still registers OTP types with `label:` and still calls `notify` with `title:`. The dummy prepends those two methods so boot and the sign-in code keep the keys Users already stores. A Users release that passes `label_key:` and `title_key:` can drop that prepend.
+Users 0.41 still registers OTP types with `label:` and still calls `notify` with `title:`. The 0.14 dummy prepended those two methods so boot and the sign-in code kept the keys Users stored. 0.15.0 replaces that prepend. See Host upgrade to 0.15.0.
 
 ## Host upgrade to 0.13.0
 
@@ -184,7 +234,7 @@ Users 0.31 refuses password sign-in until the account is confirmed. Seeded passw
 - Recording Studio 7 (dummy GitHub tag `v7.8.0`)
 - Accessible dummy tag `v0.58.0`
 - Trashable dummy tag `v1.3.0` (`Recording.kept`)
-- Notifications dummy tag `v0.23.0`
+- Notifications dummy tag `v0.25.0`
 - Root Switchable dummy tag `v0.17.0` (mounted switch page needs Accessible `:view` on the current root)
 - Metrics dummy tag `v0.10.0`
 - Logs dummy tag `v0.9.0`

@@ -233,8 +233,6 @@ class FollowableServicesTest < ActiveSupport::TestCase
 
     notifications = RecordingStudioFollowable.notify_followers(
       @page_recording,
-      title_key: "dummy.notifications.followed_page.title",
-      body_key: "dummy.notifications.followed_page.body",
       params: { page: @page.title },
       url: "/pages/#{@page.id}",
       event_key: "kit-ready",
@@ -265,45 +263,27 @@ class FollowableServicesTest < ActiveSupport::TestCase
     assert_equal "Page", sample.metadata["followed_recordable_type"]
     assert_equal "/pages/#{@page.id}", sample.url
     assert_equal "followable/#{@client.id}/#{@page_recording.id}/kit-ready", sample.idempotency_key
-    assert_equal "dummy.notifications.followed_page.title", sample.title_key
-    assert_equal "dummy.notifications.followed_page.body", sample.body_key
+    type = RecordingStudioNotifications.notification_types.fetch(:followed_update)
+    assert_equal type.title_key, sample.title_key
+    assert_equal type.body_key, sample.body_key
     assert_equal @page.title, sample.params["page"]
-    assert_equal "#{@page.title} has news", sample.title
-    assert_equal "Something new is up on this page.", sample.body
+    assert_equal I18n.t(type.title_key, page: @page.title), sample.title
+    assert_equal I18n.t(type.body_key), sample.body
   end
 
-  test "notify_followers accepts a title key without a body key" do
+  test "notify_followers raises when a declared param is missing" do
     RecordingStudioFollowable.follow(target: @page_recording, root: @client, actor: @alice)
 
-    notifications = RecordingStudioFollowable.notify_followers(
-      @page_recording,
-      title_key: "dummy.notifications.followed_page.title",
-      params: { page: @page.title },
-      url: "/pages/#{@page.id}",
-      event_key: "title-only",
-      actor: @admin,
-      deliver_later: false
-    ).compact
-
-    sample = notifications.find { |row| row.recipient == @alice }
-    assert_nil sample.body_key
-    assert_nil sample.body
-    assert_equal "#{@page.title} has news", sample.title
-    assert_equal({ "page" => @page.title }, sample.params)
-  end
-
-  test "notify_followers requires a title key" do
-    error = assert_raises(RecordingStudioFollowable::InvalidFollow) do
+    error = assert_raises(ArgumentError) do
       RecordingStudioFollowable.notify_followers(
         @page_recording,
-        title_key: " ",
         url: "/pages/#{@page.id}",
-        event_key: "blank-title",
+        event_key: "missing-page",
         deliver_later: false
       )
     end
 
-    assert_equal "title_key is required", error.message
+    assert_includes error.message, "page"
   end
 
   test "followed_update is registered with locale keys" do
@@ -311,8 +291,14 @@ class FollowableServicesTest < ActiveSupport::TestCase
 
     assert_equal "recording_studio_followable.notifications.followed_update.label", type.label_key
     assert_equal "recording_studio_followable.notifications.followed_update.description", type.description_key
+    assert_equal "recording_studio_followable.notifications.followed_update.title", type.title_key
+    assert_equal "recording_studio_followable.notifications.followed_update.body", type.body_key
+    assert_equal "recording_studio_followable.notifications.followed_update.trigger", type.trigger_key
+    assert_equal [ :page ], type.params
+    assert_equal({ page: "Getting started" }, type.sample_params)
     assert_equal "Followed page", type.localized_label
     assert_equal "Something happened on a page this workspace follows.", type.localized_description
+    assert_equal "Sent when a followed page has news.", I18n.t(type.trigger_key)
   end
 
   test "notify_followers is idempotent for the same event key and still separates two roots" do
@@ -323,8 +309,6 @@ class FollowableServicesTest < ActiveSupport::TestCase
     RecordingStudioFollowable.follow(target: @page_recording, root: other_client, actor: @alice)
 
     args = {
-      title_key: "dummy.notifications.followed_page.title",
-      body_key: "dummy.notifications.followed_page.body",
       params: { page: "Ping" },
       url: "/pages/#{@page.id}",
       event_key: "same-event",
