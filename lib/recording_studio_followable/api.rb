@@ -7,6 +7,7 @@ rescue LoadError
 end
 
 require "recording_studio_followable/api/actions"
+require "recording_studio_followable/api/response_schemas"
 require "recording_studio_followable/api/followable_action_specs"
 require "recording_studio_followable/api/openapi_overrides"
 require "recording_studio_followable/mcp_copy"
@@ -35,7 +36,8 @@ module RecordingStudioFollowable
         openapi: {
           title: FOLLOWS_TITLE,
           summary: FOLLOWS_SUMMARY,
-          description: FOLLOWS_DESCRIPTION
+          description: FOLLOWS_DESCRIPTION,
+          responses: success_response(FOLLOWS_RESPONSE_DESCRIPTION, FOLLOW_LIST_RESPONSE_SCHEMA)
         }
       )
 
@@ -74,11 +76,21 @@ module RecordingStudioFollowable
       openapi = {
         title: spec.fetch(:title),
         summary: spec.fetch(:summary),
-        description: spec.fetch(:description)
+        description: spec.fetch(:description),
+        responses: success_response(spec.fetch(:response_description), spec.fetch(:response_schema))
       }
       fields = spec.fetch(:fields)
       openapi[:request_body] = followable_request_body(fields) if fields.any?
       openapi
+    end
+
+    def success_response(description, schema)
+      {
+        "200" => {
+          description: description,
+          content: { "application/json" => { schema: schema } }
+        }
+      }
     end
 
     def followable_request_body(fields)

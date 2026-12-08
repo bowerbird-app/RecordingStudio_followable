@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-08
+
+### Added
+- OpenAPI 200 response schemas for `follow`, `unfollow`, `followers`, and `follows`. `follow` is an object with `id`, `type`, `root_id`, `parent_id`, and `target_id`. `unfollow` is that object or `{ "unfollowed": true }`. `followers` and `follows` are arrays of the follow object. MCP docs read that schema for the output example.
+
+### Upgrade notes
+- Bump to `0.16.0`. No Followable migration. No host code change.
+- `notify_followers` stays off HTTP and MCP. Follow and unfollow stay idempotent.
+
 ## [0.15.0] - 2026-12-04
 
 ### BREAKING

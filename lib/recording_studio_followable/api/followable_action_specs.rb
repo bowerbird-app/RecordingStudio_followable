@@ -26,6 +26,10 @@ module RecordingStudioFollowable
           "403 is error code forbidden when the caller cannot see the recording. " \
           "404 is error code not_found when the path id or root_id is missing or trashed. " \
           "422 is error code invalid_input when root_id is omitted, blank, or the body has an unknown field.",
+        response_description:
+          "The follow as id, type, root_id, parent_id, and target_id, " \
+          "including when that workspace already follows it.",
+        response_schema: FOLLOW_RESPONSE_SCHEMA,
         fields: { root_id: ROOT_ID_FIELD }
       },
       {
@@ -42,6 +46,10 @@ module RecordingStudioFollowable
           "403 is error code forbidden when the caller cannot see the recording. " \
           "404 is error code not_found when the path id or root_id is missing or trashed. " \
           "422 is error code invalid_input when root_id is omitted, blank, or the body has an unknown field.",
+        response_description:
+          "The trashed follow as id, type, root_id, parent_id, and target_id, " \
+          "or unfollowed true when that workspace is not following.",
+        response_schema: UNFOLLOW_RESPONSE_SCHEMA,
         fields: { root_id: ROOT_ID_FIELD }
       },
       {
@@ -57,6 +65,11 @@ module RecordingStudioFollowable
           "403 is error code forbidden when the caller cannot see the recording. " \
           "404 is error code not_found when the path id is missing or trashed. " \
           "422 is error code invalid_input when the request has an unknown field.",
+        response_description:
+          "An array of follows that point at the recording. " \
+          "Each item has id, type, root_id, parent_id, and target_id. " \
+          "The array is empty when nobody is following.",
+        response_schema: FOLLOW_LIST_RESPONSE_SCHEMA,
         fields: {}
       }
     ].freeze
@@ -71,5 +84,9 @@ module RecordingStudioFollowable
       "422 is error code invalid_input when the request has an unknown field."
     FOLLOWS_TITLE = "List workspace follows"
     FOLLOWS_SUMMARY = "List follows stored on a workspace."
+    FOLLOWS_RESPONSE_DESCRIPTION =
+      "An array of follows stored on the workspace. " \
+      "Each item has id, type, root_id, parent_id, and target_id. " \
+      "The array is empty when the workspace follows nothing."
   end
 end

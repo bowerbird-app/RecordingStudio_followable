@@ -1,5 +1,15 @@
 # Development notes
 
+## Host upgrade to 0.16.0
+
+No Followable migration. No host code change.
+
+`follow`, `unfollow`, `followers`, and `follows` declare an OpenAPI 200 response schema. MCP docs read that schema for the output example.
+
+`follow` returns `id`, `type`, `root_id`, `parent_id`, and `target_id`. `unfollow` returns that object, or `{ "unfollowed": true }` when the workspace is not following. `followers` and `follows` return an array of the follow object. The array is empty when there are no follows.
+
+`notify_followers` stays off HTTP and MCP. Follow and unfollow stay idempotent.
+
 ## Host upgrade to 0.15.0
 
 Breaking. No Followable migration. Notifications 0.25.0 has no migration.
