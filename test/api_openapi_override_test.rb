@@ -31,6 +31,8 @@ class ApiOpenapiOverrideTest < Minitest::Test
     assert_equal "Follow this press center from a workspace.", follow.fetch(:description)
     assert_equal "Create a follow from a workspace.", follow.fetch(:summary)
     refute follow.key?(:tag_suffix)
+    schema = follow.dig(:responses, "200", :content, "application/json", :schema)
+    assert_equal %w[id parent_id root_id target_id type], schema.fetch(:required).sort
 
     stored = RecordingStudioFollowable::Api::OpenapiOverrides.fetch(PRESS_CENTER, :follow)
     refute stored.key?(:tag_suffix)

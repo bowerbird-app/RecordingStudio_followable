@@ -487,6 +487,42 @@ class FollowableServicesTest < ActiveSupport::TestCase
     assert_empty RecordingStudioFollowable.follows(root: @client, actor: @alice)
   end
 
+  test "openapi 200 schemas match follow unfollow followers and follows return keys" do
+    grant = Struct.new(:actor) do
+      def authorize!(recording:, role:)
+        raise "denied" unless RecordingStudioAccessible.authorized?(actor: actor, recording: recording, role: role)
+      end
+    end.new(@alice)
+    target = api_action_context({ root_id: @client.id }, grant: grant)
+    workspace = api_action_context({}, recording: @client, grant: grant)
+
+    followed = RecordingStudioFollowable::Api::Actions::Follow.call(target)
+    assert_equal follow_return_keys, followed.keys.map(&:to_s).sort
+    assert_equal follow_return_keys, response_schema(:follow).fetch(:required).sort
+
+    trashed = RecordingStudioFollowable::Api::Actions::Unfollow.call(target)
+    assert_equal follow_return_keys, trashed.keys.map(&:to_s).sort
+    missed = RecordingStudioFollowable::Api::Actions::Unfollow.call(target)
+    assert_equal %w[unfollowed], missed.keys.map(&:to_s)
+
+    branches = response_schema(:unfollow).fetch(:oneOf)
+    assert_equal follow_return_keys, branches.fetch(0).fetch(:required).sort
+    assert_equal %w[unfollowed], branches.fetch(1).fetch(:required)
+    assert_equal [true], branches.fetch(1).dig(:properties, :unfollowed, :enum)
+
+    RecordingStudioFollowable::Api::Actions::Follow.call(target)
+    followers = RecordingStudioFollowable::Api::Actions::Followers.call(target)
+    follows = RecordingStudioFollowable::Api::Actions::Follows.call(workspace)
+
+    assert_equal [follow_return_keys], followers.map { |row| row.keys.map(&:to_s).sort }
+    assert_equal [follow_return_keys], follows.map { |row| row.keys.map(&:to_s).sort }
+    assert_equal "array", response_schema(:followers).fetch(:type)
+    assert_equal "array", response_schema(:follows).fetch(:type)
+    assert_equal follow_return_keys, response_schema(:followers).dig(:items, :required).sort
+    assert_equal follow_return_keys, response_schema(:follows).dig(:items, :required).sort
+    assert_nil RecordingStudioApi.capability_action(:notify_followers)
+  end
+
   private
 
   def blank_root_id_params
@@ -499,13 +535,24 @@ class FollowableServicesTest < ActiveSupport::TestCase
     ]
   end
 
-  def api_action_context(params)
+  def api_action_context(params, recording: @page_recording, grant: nil)
     Struct.new(:recording, :access_grant, :actor, :params).new(
-      @page_recording,
-      nil,
+      recording,
+      grant,
       @alice,
       params
     )
+  end
+
+  def follow_return_keys
+    %w[id parent_id root_id target_id type]
+  end
+
+  def response_schema(name)
+    action = RecordingStudioApi.capability_action(name)
+    schema = action.openapi.dig(:responses, :"200", :content, :"application/json", :schema)
+    assert_equal schema, RecordingStudioApi.lookup(action: name).output_schema
+    schema
   end
 
   def followed_by(name, target: @page_recording, at: Time.current)

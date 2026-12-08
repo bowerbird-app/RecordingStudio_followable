@@ -84,6 +84,8 @@ end
 
 `follow` and `unfollow` change data. The recording must already exist. `follow` also refuses a recording in the trash, a follow, and a recording you cannot see. Pass `root_id` as the workspace id from list or show. A missing or trashed workspace is rejected as not found. Calling `follow` again when that workspace already follows the recording returns the same follow. `unfollow` on a workspace that is not following returns `unfollowed: true`.
 
+The OpenAPI 200 schema for `follow` is an object with `id`, `type`, `root_id`, `parent_id`, and `target_id`. `unfollow` is `oneOf` that object and `{ "unfollowed": true }`. `followers` and `follows` are arrays of the follow object. An empty list is `[]`. MCP docs read this schema for the output example.
+
 ## Per-type action copy
 
 `override_openapi` sets the OpenAPI title and description for `follow`, `unfollow`, or `followers` on one recordable type. Optional `tag_suffix` is the docs-group label. That override replaces the shared HTTP title and description, and that type's named MCP tool uses the same title and description. MCP reads `tag_suffix` from the registered action's `openapi_for(type:, action:)` overlay. Without an override, the HTTP description and the MCP description differ. Summary and `root_id` stay the shared HTTP copy. `notify_followers` stays off HTTP and MCP.
@@ -330,4 +332,4 @@ Alice (`alice@example.com`), Bob, and Charlie share Client Workspace. Getting St
 
 ## Version
 
-The gem version is `0.15.0`.
+The gem version is `0.16.0`.
