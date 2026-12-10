@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-09
+
+### Fixed
+- A signed-in member with only view access on the open workspace does not see Follow or Unfollow. The button still requires a seeable target, or an existing follow. The member needs no access to the target.
+- Follow and unfollow return 403 when the host write policy denies the write (`RecordingStudio::AuthorizationError`), or when Trashable refuses the unfollow. Turbo Stream responds with `head :forbidden`. HTML redirects back with the existing alert.
+
+### Upgrade notes
+- Bump to `0.16.1`. No Followable migration. No host code change.
+- `notify_followers` is unchanged. Follow and unfollow stay idempotent.
+
 ## [0.16.0] - 2026-12-08
 
 ### Added

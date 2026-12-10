@@ -16,5 +16,12 @@ module RecordingStudioFollowable
 
       RecordingStudioAccessible.authorized?(actor: actor, recording: recording, role: :view)
     end
+
+    def edit?(actor:, recording:)
+      return false if actor.blank? || recording.blank?
+      return false unless defined?(RecordingStudioAccessible)
+
+      RecordingStudioAccessible.authorized?(actor: actor, recording: recording, role: :edit)
+    end
   end
 end

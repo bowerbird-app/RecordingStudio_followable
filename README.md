@@ -41,7 +41,7 @@ include RecordingStudio::Capabilities::Followable.to
 include RecordingStudio::Capabilities::FollowParent.to
 ```
 
-5. Let Accessible `:view` on the follow root create and trash Follows. Dummy `authorize_write` treats Follow creates as `:view`. Trashable on Follow also uses `:view`.
+5. Let Accessible `:view` on the follow root create and trash Follows. Dummy `authorize_write` treats Follow creates as `:view`. Trashable on Follow also uses `:view`. The follow button for a signed-in person also needs `:edit` on that root. View access renders nothing.
 6. Mount the engine (`generate recording_studio_followable:install` does this). Then render `follow_button(recording)` on a host page. The helper uses the current root and actor, and the button updates in place over Turbo. Without JavaScript it redirects back. The follows page is `GET` on the mount's `/follows`. It has two tabs, Following and Followers. Following is what the open workspace follows. Followers is who follows the recording from `config.followers_recording` (the open workspace by default). Set `config.followers_tab = false` to keep the page as Following only. Set `config.current_root` to the open workspace (dummy uses `current_root_recording`). `follow_target_url(recording)` is the path for a followed item. It uses `polymorphic_path` on the recordable. Set `config.followed_url` when the host path is different. `config.page_size` (default 25) is the slice for either tab. `FlatPack::PaginationInfinite` fetches the next slice as you scroll. See Button look to change the style, icon, or label. An empty list renders `FlatPack::EmptyState`. See Empty list and Followers tab.
 7. Register a Notifications type with `scope: :root` before you call `notify_followers`. Pass `label_key:`, `description_key:`, `title_key:`, `body_key:`, and `trigger_key:` as full I18n keys. Do not resolve those keys at boot. `trigger_key` is the "Sent when..." sentence. Also pass `params:` (an array, possibly empty) and `sample_params:` covering every declared param. Dummy registers `:followed_update` with keys under `recording_studio_followable.notifications.followed_update` and `params: [:page]`.
 8. Register the followed type and the root type with Recording Studio API so `follow`, `unfollow`, `followers`, and `follows` appear. Do not register `notify_followers`. This gem registers those capability actions in `recording_studio_followable.register_api` before Rails `:finisher_hook`, so they exist when `after_initialize` runs (including Recording Studio MCP catalog `validate!`).
@@ -133,7 +133,9 @@ Without `limit` or `cursor`, `follows` and `followers` return the full relation,
 
 The actor needs Accessible `:view` on the follow root to create, list, or remove Follows. Listing a recording's followers also needs `:view` on that recording. Listing follows needs `:view` on the follow root.
 
-Following the item itself uses a seeable check. A kept Accessible `:view` grant counts. A public page also counts, with no grant, when Accessible's audience for `config.visibility_action` (default `:"recording_studio_followable.see"`) is `:public`. A private item the actor cannot see is refused. The same check is used by `follow_button`, the HTTP follow action, and the API/MCP `follow` handler. `followers` and `follows` stay on `:view`. The API gem still only routes a member action to a recording inside the credential's accessible scope. The handler no longer adds a second `:view` grant check on the target. `unfollow` still needs `:view` on the follow root only.
+Following the item itself uses a seeable check. A kept Accessible `:view` grant counts. A public page also counts, with no grant, when Accessible's audience for `config.visibility_action` (default `:"recording_studio_followable.see"`) is `:public`. A private item the actor cannot see is refused. The HTTP follow action, and the API/MCP `follow` handler, use that check. `followers` and `follows` stay on `:view`. The API gem still only routes a member action to a recording inside the credential's accessible scope. The handler no longer adds a second `:view` grant check on the target. `unfollow` still needs `:view` on the follow root only.
+
+`follow_button` for a signed-in person also needs `:edit` on the follow root. View access renders nothing, including when that workspace is already following. The target check is unchanged. The person does not need access to the target. A signed-out visitor still sees Follow when the target is publicly seeable. A forced follow or unfollow returns 403 when the host write policy denies the write, or when Trashable refuses the unfollow.
 
 ## Button look
 
@@ -332,4 +334,4 @@ Alice (`alice@example.com`), Bob, and Charlie share Client Workspace. Getting St
 
 ## Version
 
-The gem version is `0.16.0`.
+The gem version is `0.16.1`.

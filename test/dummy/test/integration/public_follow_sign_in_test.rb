@@ -28,6 +28,61 @@ class PublicFollowSignInTest < ActionDispatch::IntegrationTest
     Rails.cache.clear
   end
 
+  test "a view-only member sees no follow control and an edit member does" do
+    sign_in User.find_by!(email: "charlie@example.com")
+    switch_to(@client)
+    get public_sample_path
+
+    assert_response :success
+    refute_includes response.body, "follow-button-"
+    refute_includes response.body, "follow_sign_in"
+
+    sign_in User.find_by!(email: "bob@example.com")
+    switch_to(@client)
+    get public_sample_path
+
+    assert_response :success
+    assert_includes response.body, "follow-button-#{@page_recording.id}-#{@client.id}"
+    assert_includes response.body, "Follow"
+    refute_includes response.body, "follow_sign_in"
+  end
+
+  test "a new member with edit on their workspace finishes with a follow" do
+    email = "owner-#{SecureRandom.hex(4)}@example.com"
+    get public_sample_path
+    return_to = return_to_from(response.body)
+    intent = intent_from(return_to)
+
+    post recording_studio_user_otp_start_path,
+         params: { email: email, return_to: return_to },
+         headers: { "Turbo-Frame" => FRAME }
+    post code_form_action(response.body),
+         params: { code: otp_code },
+         headers: { "Turbo-Frame" => FRAME }
+
+    user = User.find_by!(email: email)
+    assert_no_difference -> { follows_for_page } do
+      post recording_studio_followable.follow_sign_in_path, params: { intent: intent }
+    end
+    assert_redirected_to recording_studio_followable.follow_sign_in_setup_path
+
+    Current.actor = user
+    # Dummy current-root picks the first workspace by name. This one sorts first.
+    workspace = Workspace.create!(name: "A owned studio #{SecureRandom.hex(4)}")
+    root = RecordingStudio.create_root_recording!(workspace, actor: user)
+    owner = RecordingStudioAccessible.bootstrap_owner_access!(recording: root, actor: user)
+    assert owner.success?, owner.failure? ? owner.error.to_s : "owner grant failed"
+    assert RecordingStudioAccessible.authorized?(actor: user, recording: root, role: :edit)
+
+    assert_difference -> { follows_on(root) }, 1 do
+      post recording_studio_followable.follow_sign_in_path, params: { intent: intent },
+                                                            headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    end
+    assert_response :success
+    assert_includes response.body, "Following"
+    assert RecordingStudioFollowable::FollowQuery.active_for(root: root, target: @page_recording)
+  end
+
   test "signed-out visitors see Follow and an email step in a modal" do
     get public_sample_path
 
@@ -160,7 +215,20 @@ class PublicFollowSignInTest < ActionDispatch::IntegrationTest
   private
 
   def follows_for_page
-    RecordingStudioFollowable::FollowQuery.active_for(root: @client, target: @page_recording).present? ? 1 : 0
+    follows_on(@client)
+  end
+
+  def follows_on(root)
+    RecordingStudioFollowable::FollowQuery.active_for(root: root, target: @page_recording).present? ? 1 : 0
+  end
+
+  def switch_to(root)
+    patch "/recording_studio_root_switchable/v1/root_switch", params: {
+      scope: "all_workspaces",
+      root_switch: { root_recording_id: root.id, return_to: "/sample" }
+    }
+    assert_response :redirect
+    follow_redirect!
   end
 
   def return_to_from(body)
