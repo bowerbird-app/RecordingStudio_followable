@@ -67,8 +67,7 @@ module RecordingStudioFollowable
     end
 
     def users_otp_start?
-      return false unless defined?(RecordingStudioUser)
-      return false unless RecordingStudioUser.config.otp_enabled?
+      return false unless defined?(RecordingStudioUser) && RecordingStudioUser.config.otp_enabled?
       return false unless respond_to?(:main_app)
 
       main_app.respond_to?(:recording_studio_user_otp_start_path)
@@ -81,6 +80,7 @@ module RecordingStudioFollowable
 
       if actor.present?
         return false unless root.present? && Authorization.view?(actor: actor, recording: root)
+        return false unless Authorization.edit?(actor: actor, recording: root)
         return true if following_target?(root, target)
 
         Visibility.see?(actor: actor, recording: target)

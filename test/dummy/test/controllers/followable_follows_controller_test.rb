@@ -126,6 +126,64 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "a view-only member is forbidden when follow writes require edit" do
+    with_edit_required_follows do
+      sign_in view_only_member
+      Current.actor = view_only_member
+
+      post recording_studio_followable.follows_path,
+           params: { target_id: @page_recording.id, root_id: @client.id },
+           as: :turbo_stream
+      assert_response :forbidden
+      assert_nil active_client_follow
+
+      post recording_studio_followable.follows_path,
+           params: { target_id: @page_recording.id, root_id: @client.id },
+           headers: { "HTTP_REFERER" => "/" }
+      assert_redirected_to "/"
+      assert_equal I18n.t("recording_studio_followable.follows.unauthorized"), flash[:alert]
+      assert_nil active_client_follow
+
+      Current.actor = @admin
+      RecordingStudioFollowable.follow(target: @page_recording, root: @client, actor: @admin)
+      Current.actor = view_only_member
+
+      delete recording_studio_followable.follows_path,
+             params: { target_id: @page_recording.id, root_id: @client.id },
+             as: :turbo_stream
+      assert_response :forbidden
+      assert active_client_follow
+
+      delete recording_studio_followable.follows_path,
+             params: { target_id: @page_recording.id, root_id: @client.id },
+             headers: { "HTTP_REFERER" => "/" }
+      assert_redirected_to "/"
+      assert_equal I18n.t("recording_studio_followable.follows.unauthorized"), flash[:alert]
+      assert active_client_follow
+    end
+  end
+
+  test "an edit member can follow and unfollow when follow writes require edit" do
+    with_edit_required_follows do
+      sign_in edit_member
+      Current.actor = edit_member
+
+      post recording_studio_followable.follows_path,
+           params: { target_id: @page_recording.id, root_id: @client.id },
+           as: :turbo_stream
+      assert_response :success
+      assert_includes response.body, "Following"
+      assert active_client_follow
+
+      delete recording_studio_followable.follows_path,
+             params: { target_id: @page_recording.id, root_id: @client.id },
+             as: :turbo_stream
+      assert_response :success
+      assert_includes response.body, "Follow"
+      assert_nil active_client_follow
+    end
+  end
+
   test "turbo_stream follow replaces the button with Following" do
     post recording_studio_followable.follows_path,
          params: { target_id: @page_recording.id, root_id: @client.id },
@@ -731,6 +789,39 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     else
       assert_select ".fp-empty-state svg", count: 0
     end
+  end
+
+  def view_only_member
+    @view_only_member ||= User.find_by!(email: "charlie@example.com")
+  end
+
+  def edit_member
+    @edit_member ||= User.find_by!(email: "bob@example.com")
+  end
+
+  def active_client_follow
+    RecordingStudioFollowable::FollowQuery.active_for(root: @client, target: @page_recording)
+  end
+
+  def with_edit_required_follows
+    studio = RecordingStudio.configuration
+    trashable = RecordingStudioTrashable.configuration
+    previous_write = studio.authorize_write
+    previous_resolver = trashable.authorization_resolver
+    studio.authorize_write = lambda do |actor:, root_recording: nil, parent_recording: nil, recording: nil, **|
+      [root_recording, parent_recording, recording].any? do |candidate|
+        candidate.present? && RecordingStudioAccessible.authorized?(actor: actor, recording: candidate, role: :edit)
+      end
+    end
+    trashable.authorization_resolver = lambda do |actor:, recording:, role:, **|
+      next unless recording&.recordable_type == "RecordingStudioFollowable::Follow"
+
+      RecordingStudioAccessible.authorized?(actor: actor, recording: recording, role: role)
+    end
+    yield
+  ensure
+    studio.authorize_write = previous_write
+    trashable.authorization_resolver = previous_resolver
   end
 
   def switch_to_workspace(root)

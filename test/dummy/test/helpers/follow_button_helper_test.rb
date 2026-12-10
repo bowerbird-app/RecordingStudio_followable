@@ -127,6 +127,24 @@ class FollowButtonHelperTest < ActionView::TestCase
     assert_nil follow_button(@page_recording, root: @client, actor: stranger)
   end
 
+  test "follow_button is blank for a view-only member, including when already following" do
+    charlie = User.find_by!(email: "charlie@example.com")
+
+    assert_nil follow_button(@page_recording, root: @client, actor: charlie)
+
+    RecordingStudioFollowable.follow(target: @page_recording, root: @client, actor: @admin)
+
+    assert_nil follow_button(@page_recording, root: @client, actor: charlie)
+  end
+
+  test "follow_button renders for an edit member" do
+    bob = User.find_by!(email: "bob@example.com")
+    html = follow_button(@page_recording, root: @client, actor: bob)
+
+    assert_includes html, "Follow"
+    refute_includes html, "follow_sign_in"
+  end
+
   test "follow_target_url uses polymorphic_path on the recordable" do
     assert_equal page_path(@page), follow_target_url(@page_recording)
   end

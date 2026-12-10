@@ -1,5 +1,15 @@
 # Development notes
 
+## Host upgrade to 0.16.1
+
+No Followable migration. No host code change.
+
+A signed-in member needs edit access on the open workspace before Follow or Unfollow renders. View access renders nothing. Signed-out Follow is unchanged.
+
+A follow or unfollow that the host write policy denies returns 403. An unfollow that Trashable refuses also returns 403. Turbo Stream is an empty forbidden response. HTML redirects back with the existing alert.
+
+`notify_followers` is unchanged. Follow and unfollow stay idempotent.
+
 ## Host upgrade to 0.16.0
 
 No Followable migration. No host code change.

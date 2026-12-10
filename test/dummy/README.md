@@ -38,8 +38,9 @@ Then open the app and sign in with:
 - `/up` - Rails health check
 - `/recording_studio_followable/follows` - Following and Followers for the open workspace. Followers is `?tab=followers`. Both lists use a divided `FlatPack::List` and `PaginationInfinite`. An empty list uses `FlatPack::EmptyState`
 - `/pages` - pages in the open workspace
+- `/sample` - public page. Follow shows for a signed-out visitor and for a member who can edit the open workspace. A member who can only view that workspace sees no follow control.
 - `/notifications` - inbox from Recording Studio Notifications
 - `/admin/sections/follows` - Admin Follows hub (sign in as `staff@example.com`)
 - `/admin/screens/follows_table` - kept follows, newest first
 
-Sign in as `admin@admin.com`, switch to Client Workspace, follow Getting Started, then ping followers. Alice, Bob, and Charlie share Client Workspace. Getting Started lives in Studio Workspace. In development, 30 extra pages are followed from Studio and Client. Those follows are dated across the last 30 days so the admin chart is not one spike. Client, Private, and 30 follower workspaces follow Studio Workspace, so the Followers tab on Studio has more than one page.
+Sign in as `admin@admin.com`, switch to Client Workspace, follow Getting Started, then ping followers. Alice, Bob, and Charlie share Client Workspace. Bob can edit it, so `/sample` shows Follow. Charlie can only view it, so `/sample` shows no follow control. Getting Started lives in Studio Workspace. In development, 30 extra pages are followed from Studio and Client. Those follows are dated across the last 30 days so the admin chart is not one spike. Client, Private, and 30 follower workspaces follow Studio Workspace, so the Followers tab on Studio has more than one page.

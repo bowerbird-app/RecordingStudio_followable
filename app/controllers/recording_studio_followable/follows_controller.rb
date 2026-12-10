@@ -38,15 +38,24 @@ module RecordingStudioFollowable
 
     def mutate_follow(action)
       @button_overrides = button_overrides
+      apply_follow_change(action)
+      respond_after_change
+    rescue RecordingStudioFollowable::NotAuthorized, ActiveRecord::RecordNotFound,
+           RecordingStudio::AuthorizationError
+      respond_unauthorized
+    end
+
+    def apply_follow_change(action)
       RecordingStudioFollowable.public_send(
         action,
         target: target_recording,
         root: follow_root,
         actor: follow_actor
       )
-      respond_after_change
-    rescue RecordingStudioFollowable::NotAuthorized, ActiveRecord::RecordNotFound
-      respond_unauthorized
+    rescue ArgumentError => e
+      raise e unless e.message.start_with?("Not authorized to ")
+
+      raise RecordingStudioFollowable::NotAuthorized, e.message
     end
 
     def respond_after_change
