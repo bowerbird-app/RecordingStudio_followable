@@ -1,5 +1,15 @@
 # Development notes
 
+## Host upgrade to 0.16.2
+
+No Followable migration. No host code change. The gemspec still does not depend on Recording Studio API.
+
+Development Gemfiles pin API `~> 1.31` at tag `v1.31.0`.
+
+Followable capability actions still pass `openapi:` on the action. Input fields stay `{ type: :string }`. There is no `details_schema`. A field `openapi` hash is not used.
+
+API 1.26.0 requires `root_type` on every API, including public. The dummy sets `config.root_type = "Workspace"`. API 1.31.0 raises in the test environment when an output key has no type. The dummy declares Page `title` and Workspace `name` as `{ type: :string }` on `output_keys`.
+
 ## Host upgrade to 0.16.1
 
 No Followable migration. No host code change.
