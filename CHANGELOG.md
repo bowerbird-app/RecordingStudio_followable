@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.2] - 2026-12-16
+
+### Changed
+- Development Gemfiles pin Recording Studio API `~> 1.31` at tag `v1.31.0`. The gemspec still does not depend on the API gem.
+- The dummy public API sets `root_type` to `Workspace`. Page `title` and Workspace `name` are string output keys.
+
+### Upgrade notes
+- Bump to `0.16.2`. No Followable migration. No host code change.
+- Followable capability actions still pass `openapi:` on the action. Input fields stay plain types. There is no `details_schema`.
+- API 1.26.0 requires `root_type` on every API, including public. API 1.31.0 raises in the test environment when an output key has no type. Declare that type on `output_keys` or the field.
+
 ## [0.16.1] - 2026-12-09
 
 ### Fixed

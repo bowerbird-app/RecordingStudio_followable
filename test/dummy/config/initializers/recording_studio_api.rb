@@ -3,19 +3,21 @@
 if defined?(RecordingStudioApi)
   RecordingStudioApi.configure do |config|
     config.admin_root_recordable_type_names = [ "AdminRoot" ]
+    # Public keys belong to workspace roots. Every API must name its root type.
+    config.root_type = "Workspace"
   end
 
   RecordingStudioApi.register_recordable_type_api(
     "Page",
     serializer: ->(page, **) { { title: page.title } },
-    output_keys: %i[title],
+    output_keys: { title: { type: :string } },
     operations: %i[index show]
   )
 
   RecordingStudioApi.register_recordable_type_api(
     "Workspace",
     serializer: ->(workspace, **) { { name: workspace.name } },
-    output_keys: %i[name],
+    output_keys: { name: { type: :string } },
     operations: %i[index show]
   )
 end

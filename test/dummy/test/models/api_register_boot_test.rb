@@ -26,6 +26,16 @@ class ApiRegisterBootTest < ActiveSupport::TestCase
     end
   end
 
+  test "public API names the workspace root and types page and workspace output" do
+    assert_equal "Workspace", RecordingStudioApi.configuration.root_type
+
+    page = RecordingStudioApi.lookup(recordable_type: "Page", operation: :show)
+    workspace = RecordingStudioApi.lookup(recordable_type: "Workspace", operation: :show)
+
+    assert_equal "string", page.output_schema.dig(:properties, :title, :type)
+    assert_equal "string", workspace.output_schema.dig(:properties, :name, :type)
+  end
+
   test "boot after_initialize sees followable actions, delayed register does not" do
     delayed = boot_dummy_subprocess(delay_register: true)
 
