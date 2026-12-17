@@ -1,6 +1,6 @@
 # Development notes
 
-## Unreleased
+## Host upgrade to 0.16.3
 
 No Followable migration. No new dependency.
 
