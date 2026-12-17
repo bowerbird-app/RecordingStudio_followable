@@ -1,14 +1,15 @@
+<% targets = follow_page_targets(follows) %>
 <%= render FlatPack::Card::Component.new(padding: :none, border: :default) do %>
 <%= render FlatPack::List::Component.new(divider: true, data: { pagination_content: true }) do %>
   <% follows.each do |follow_recording| %>
-    <% target = follow_recording.recordable.target_recording %>
+    <% target = targets[follow_recording.recordable&.target_recording_id] %>
     <% next if target.blank? %>
     <% url = follow_target_url(target) %>
-    <% title = follow_target_title(follow_recording) %>
+    <% title = follow_target_title(follow_recording, target: target) %>
     <%= render FlatPack::List::Item.new(
       align: :center,
       leading: follow_row_avatar(follow_recording, source: :followed),
-      trailing: follow_button(target, root: @follow_root)
+      trailing: follow_button(target, root: @follow_root, already_following: true)
     ) do |item| %>
       <% item.with_title do %>
         <% if url.present? %>

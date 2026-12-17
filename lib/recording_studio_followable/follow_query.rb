@@ -18,7 +18,23 @@ module RecordingStudioFollowable
 
     def for_root(root)
       kept_follow_recordings.where(root_recording_id: root.id, parent_recording_id: root.id)
+                            .preload(:recordable)
                             .order(created_at: :desc, id: :desc)
+    end
+
+    # One query for the kept targets on this page, with their recordables.
+    # Each Follow remembers its target so later reads do not query per row.
+    def preload_targets(follow_recordings)
+      recordings = Array(follow_recordings)
+      ids = recordings.filter_map { |recording| recording.recordable&.target_recording_id }
+      found = target_recordings_for(ids)
+      recordings.each do |recording|
+        follow = recording.recordable
+        next unless follow.is_a?(Follow)
+
+        follow.remember_target_recording(found[follow.target_recording_id])
+      end
+      found
     end
 
     def page_for_root(root, limit:, cursor: nil)
@@ -37,6 +53,12 @@ module RecordingStudioFollowable
 
     def follow_ids_for(target)
       Follow.where(target_recording_id: target.id).select(:id)
+    end
+
+    def target_recordings_for(ids)
+      return {} if ids.blank?
+
+      RecordingStudio::Recording.kept.where(id: ids).preload(:recordable).index_by(&:id)
     end
 
     def encode_cursor(record)

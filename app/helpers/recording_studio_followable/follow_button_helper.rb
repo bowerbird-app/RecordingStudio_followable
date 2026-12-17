@@ -1,29 +1,54 @@
 # frozen_string_literal: true
 
 module RecordingStudioFollowable
+  module FollowButtonLookup
+    private
+
+    def editable_follow_root?(actor, root)
+      return false if root.blank?
+
+      cache = (@editable_follow_roots ||= {})
+      key = [actor.class.name, actor&.id, root.id]
+      return cache[key] if cache.key?(key)
+
+      cache[key] = Authorization.view?(actor: actor, recording: root) &&
+                   Authorization.edit?(actor: actor, recording: root)
+    end
+
+    def root_is_following?(root, target)
+      return @already_following_target unless @already_following_target.nil?
+      return false if root.blank? || target.blank?
+
+      following_target?(root, target)
+    end
+  end
+
   module FollowButtonHelper
     include FollowButtonSignIn
+    include FollowButtonLookup
 
-    def follow_button(recording, root: nil, actor: nil, follow: nil, following: nil)
+    # already_following skips the per-row follow lookup. Nil looks it up.
+    # True or false is the caller's answer for this root and target.
+    def follow_button( # rubocop:disable Metrics/ParameterLists
+      recording, root: nil, actor: nil, follow: nil, following: nil, already_following: nil
+    )
+      @already_following_target = already_following
       target = RecordingStudioFollowable::RecordingIdentity.recording_for(recording)
       follow_root = resolve_follow_button_root(root)
       follow_actor = resolve_follow_button_actor(actor)
       return unless show_follow_button?(follow_actor, follow_root, target)
 
       render_visible_follow_button(target, follow_root, follow_actor, follow: follow, following: following)
+    ensure
+      @already_following_target = nil
     end
 
     def follow_target_url(recording)
-      target = RecordingStudioFollowable::RecordingIdentity.recording_for(recording)
-      custom = RecordingStudioFollowable.configuration.followed_url
-      url = custom.call(target) if custom.respond_to?(:call)
-      return url if url.present?
-
-      default_followed_url(target)
+      FollowedUrl.resolve(self, recording)
     end
 
-    def follow_target_title(follow_recording)
-      target = follow_recording.recordable&.target_recording
+    def follow_target_title(follow_recording, target: nil)
+      target ||= follow_recording.recordable&.target_recording
       recordable = target&.recordable
       return "Unknown page" if recordable.blank?
       return recordable.title if recordable.respond_to?(:title)
@@ -48,7 +73,7 @@ module RecordingStudioFollowable
       render FollowButtonComponent.new(
         target: target,
         root: follow_root,
-        following: following_target?(follow_root, target),
+        following: root_is_following?(follow_root, target),
         follow_url: follows_url,
         unfollow_url: follows_url,
         appearance: appearance
@@ -79,9 +104,8 @@ module RecordingStudioFollowable
       return false if target.blank?
 
       if actor.present?
-        return false unless root.present? && Authorization.view?(actor: actor, recording: root)
-        return false unless Authorization.edit?(actor: actor, recording: root)
-        return true if following_target?(root, target)
+        return false unless editable_follow_root?(actor, root)
+        return true if root_is_following?(root, target)
 
         Visibility.see?(actor: actor, recording: target)
       else
@@ -105,19 +129,6 @@ module RecordingStudioFollowable
       else
         follows_path
       end
-    end
-
-    def default_followed_url(target)
-      recordable = target&.recordable
-      return unless recordable
-
-      if respond_to?(:main_app)
-        main_app.polymorphic_path(recordable)
-      else
-        polymorphic_path(recordable)
-      end
-    rescue ArgumentError, NoMethodError, ActionController::UrlGenerationError
-      nil
     end
 
     def resolve_follow_button_actor(actor)

@@ -54,6 +54,10 @@ module RecordingStudioFollowable
       "Follower"
     end
 
+    def follow_page_targets(follows)
+      RecordingStudioFollowable::FollowQuery.preload_targets(follows)
+    end
+
     def follow_row_avatar(follow_recording, source:)
       attributes = RecordingStudioFollowable.configuration.avatar_attributes_for(follow_recording, source: source)
       return if attributes.blank?

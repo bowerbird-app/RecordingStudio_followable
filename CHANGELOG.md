@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `follow_target_url` uses a publishable item's published path when `config.followed_url` is unset or blank. An unpublished publishable item has no link. Other items still use `polymorphic_path`.
+- The Following page loads the targets for a slice in one query. `follow_button` accepts `already_following:` so that page does not look up each follow again.
+
+### Upgrade notes
+- No Followable migration. `config.followed_url` still wins when it returns a path.
+- A host that linked publishable items with `polymorphic_path` now sends people to the published path. Set `config.followed_url` to keep a different path.
+- An unpublished publishable item renders as plain text. Followers in another workspace cannot open the editable path.
+- Pass `already_following: true` when the caller already knows the workspace follows that item. Leave it unset and the button looks the follow up as before.
+
 ## [0.16.2] - 2026-12-16
 
 ### Changed
