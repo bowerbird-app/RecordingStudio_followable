@@ -333,8 +333,13 @@ class RecordingStudioFollowableTest < Minitest::Test
     assert_includes view_source, "FlatPack::Text::Component.new(text: description, size: :sm, style: :muted)"
     refute_includes view_source, "Pages this workspace is watching."
     rows = File.read(File.expand_path("../app/views/recording_studio_followable/follows/_rows.html.erb", __dir__))
+    assert_includes rows, "follow_page_targets("
     assert_includes rows, "follow_target_url("
+    assert_includes rows, "follow_target_title("
+    assert_includes rows, "already_following: true"
     assert_includes rows, "follow_button("
+    assert_includes rows, "FlatPack::Link::Component"
+    refute_match(/\.target_recording(?!_id)/, rows)
     assert_includes rows, "FlatPack::Card::Component.new(padding: :none, border: :default"
     assert_includes rows, "FlatPack::List::Component.new(divider: true"
     assert_includes rows, "FlatPack::List::Item"

@@ -263,6 +263,21 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'value="Kept"'
   end
 
+  test "following page query count does not grow with the number of rows" do
+    # Home previews five follows, so a two-row list is already loaded.
+    # Eight and twenty both miss that preview and have to load the page.
+    small_root = build_followed_pages(8)
+    large_root = build_followed_pages(20)
+    small = follows_index_queries(small_root)
+    large = follows_index_queries(large_root)
+
+    assert_operator small.size, :>, 0
+    assert_equal small.size, large.size,
+                 "Following page queries grew with the row count.\n" \
+                 "small (#{small.size}):\n#{small.join("\n")}\n\n" \
+                 "large (#{large.size}):\n#{large.join("\n")}"
+  end
+
   test "index lists follows for the current root" do
     switch_to_client_workspace
     RecordingStudioFollowable.follow(target: @page_recording, root: @client, actor: @admin)
@@ -273,6 +288,11 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Following"
     assert_includes response.body, "Getting Started"
     assert_includes response.body, "/pages/#{@page.id}"
+    assert_select "ul[data-pagination-content] a[href=?]", "/pages/#{@page.id}", text: "Getting Started" do |links|
+      assert_equal 1, links.length
+      assert_select links.first, "button", count: 0
+      assert_select links.first, "form", count: 0
+    end
     assert_includes response.body, "Unfollow"
     assert_includes response.body, "flat-pack-list-divided"
     assert_follows_list_card
@@ -822,6 +842,45 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
   ensure
     studio.authorize_write = previous_write
     trashable.authorization_resolver = previous_resolver
+  end
+
+  def build_followed_pages(row_count)
+    list_root = RecordingStudio.create_root_recording!(
+      Workspace.create!(name: "Query list #{row_count} #{SecureRandom.hex(4)}"),
+      actor: @admin
+    )
+    RecordingStudioAccessible.bootstrap_owner_access!(recording: list_root, actor: @admin)
+    studio = RecordingStudio.root_recording_for(Workspace.find_by!(name: "Studio Workspace"))
+    row_count.times do |index|
+      page = Page.create!(title: "Query page #{row_count}-#{index}")
+      recording = RecordingStudio.record!(
+        action: "created",
+        recordable: page,
+        root_recording: studio,
+        parent_recording: studio
+      ).recording
+      RecordingStudioFollowable.follow(target: recording, root: list_root, actor: @admin)
+    end
+    list_root
+  end
+
+  def follows_index_queries(list_root)
+    switch_to_workspace(list_root)
+    queries = []
+    callback = lambda do |*, payload|
+      sql = payload[:sql].to_s
+      next if payload[:name] == "SCHEMA" || payload[:cached]
+      next if sql.match?(/\A(?:BEGIN|COMMIT|ROLLBACK|SAVEPOINT|RELEASE SAVEPOINT)/i)
+
+      queries << sql.squish
+    end
+    ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+      get recording_studio_followable.follows_path
+    end
+    assert_response :success
+    row_count = list_root.recordable.name[/Query list (\d+)/, 1]
+    assert_includes response.body, "Query page #{row_count}-0"
+    queries
   end
 
   def switch_to_workspace(root)

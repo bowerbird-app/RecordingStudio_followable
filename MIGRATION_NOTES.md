@@ -1,5 +1,13 @@
 # Development notes
 
+## Unreleased
+
+No Followable migration. No new dependency.
+
+`follow_target_url` checks `config.followed_url` first. A present path still wins. When that setting is unset or blank, a publishable item (one whose recordable responds to `published_url` and whose recording responds to `publishable_public_path`) uses the published path. If that path is blank, the title is plain text. This gem does not fall back to the editable `polymorphic_path` for those items. Other items still use `polymorphic_path`, or no link when Rails cannot build one.
+
+The Following page loads the slice's targets and their recordables in one query. `follow_button` takes `already_following:`. The Following rows pass `true`. Other callers can leave it unset.
+
 ## Host upgrade to 0.16.2
 
 No Followable migration. No host code change. The gemspec still does not depend on Recording Studio API.

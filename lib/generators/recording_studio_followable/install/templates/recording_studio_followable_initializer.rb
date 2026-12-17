@@ -2,7 +2,9 @@
 
 RecordingStudioFollowable.configure do |config|
   config.allowed_parent_types = ["Workspace"]
-  # Optional. Return a path for a followed recording. Default is polymorphic_path on the recordable.
+  # Optional. Return a path for a followed recording. A present value wins.
+  # When this is unset or blank, a publishable item uses its published path.
+  # An unpublished publishable item has no link. Other items use polymorphic_path.
   # config.followed_url = ->(recording) { page_path(recording.recordable) }
   # The Following page and follow_button use this to find the open workspace.
   # config.current_root = ->(controller) {

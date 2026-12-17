@@ -155,6 +155,63 @@ class FollowButtonHelperTest < ActionView::TestCase
     assert_equal "/custom-page", follow_target_url(@page_recording)
   end
 
+  test "follow_target_url lets a host path win over a published path" do
+    mark_publishable(@page_recording, "/p/getting-started")
+    RecordingStudioFollowable.configuration.followed_url = ->(_recording) { "/custom-page" }
+
+    assert_equal "/custom-page", follow_target_url(@page_recording)
+  end
+
+  test "follow_target_url uses the published path when the host path is blank" do
+    mark_publishable(@page_recording, "/p/getting-started")
+    RecordingStudioFollowable.configuration.followed_url = ->(_recording) { " " }
+
+    assert_equal "/p/getting-started", follow_target_url(@page_recording)
+  end
+
+  test "follow_target_url uses the published path for a publishable target" do
+    mark_publishable(@page_recording, "/p/getting-started")
+
+    assert_equal "/p/getting-started", follow_target_url(@page_recording)
+  end
+
+  test "follow_target_url is nil for an unpublished publishable target" do
+    mark_publishable(@page_recording, nil)
+
+    assert_nil follow_target_url(@page_recording)
+  end
+
+  test "follow_target_url is nil when a non-publishable target has no route" do
+    folder = Folder.create!(name: "Loose notes #{SecureRandom.hex(2)}")
+    studio = RecordingStudio.root_recording_for(Workspace.find_by!(name: "Studio Workspace"))
+    recording = RecordingStudio.record!(
+      action: "created",
+      recordable: folder,
+      root_recording: studio,
+      parent_recording: studio
+    ).recording
+
+    assert_nil follow_target_url(recording)
+  end
+
+  test "follow_button uses already_following instead of looking the follow up" do
+    html = follow_button(@page_recording, root: @client, actor: @admin, already_following: true)
+
+    assert_includes html, "Following"
+    assert_includes html, "Unfollow"
+
+    RecordingStudioFollowable.follow(target: @page_recording, root: @client, actor: @admin)
+    html = follow_button(@page_recording, root: @client, actor: @admin, already_following: false)
+
+    assert_includes html, ">Follow<"
+    refute_includes html, "Unfollow"
+  end
+
+  def mark_publishable(recording, path)
+    recording.recordable.define_singleton_method(:published_url) { path }
+    recording.define_singleton_method(:publishable_public_path) { path }
+  end
+
   def current_user
     @view_actor
   end
