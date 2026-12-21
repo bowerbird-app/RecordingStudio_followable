@@ -323,7 +323,8 @@ class RecordingStudioFollowableTest < Minitest::Test
     assert_includes view_source, "nav.with_back"
     assert_includes view_source, "register_page_nav"
     refute_includes view_source, "nav.with_item"
-    refute_includes view_source, "FlatPack::SegmentedButtons"
+    assert_includes view_source, "flat_pack_modal_screen"
+    assert_includes view_source, "FlatPack::SegmentedButtons"
     refute_includes view_source, "FlatPack::PageTitle::Component"
     assert_includes view_source, "follows_empty_state"
     assert_includes view_source, "follows_tab_description"
@@ -348,7 +349,7 @@ class RecordingStudioFollowableTest < Minitest::Test
     follower_rows = File.read(
       File.expand_path("../app/views/recording_studio_followable/follows/_follower_rows.html.erb", __dir__)
     )
-    refute_includes view_source, "SegmentedButtons"
+    assert_includes view_source, "SegmentedButtons"
     assert_includes view_source, "followers_empty_state"
     assert_includes follower_rows, "FlatPack::Card::Component.new(padding: :none, border: :default"
     assert_includes follower_rows, "FlatPack::List::Component.new(divider: true"

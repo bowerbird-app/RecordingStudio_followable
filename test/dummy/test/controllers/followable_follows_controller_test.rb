@@ -8,6 +8,8 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     bookmark: "M17.593 3.322",
     bell: "M14.857 17.082"
   }.freeze
+  FOLLOWS_MODAL_ID = "follows-browser"
+  FOLLOWS_MODAL_FRAME = "#{FOLLOWS_MODAL_ID}-screen"
   include Devise::Test::IntegrationHelpers
 
   setup do
@@ -297,6 +299,10 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "flat-pack-list-divided"
     assert_follows_list_card
     assert_follows_page_grid
+    assert_follows_default_layout
+    assert_select "turbo-frame##{FOLLOWS_MODAL_FRAME}", count: 0
+    assert_select "[data-turbo-frame=_top]", count: 0
+    refute_includes response.body, "flat_pack_modal_screen"
     refute_includes response.body, "Pages this workspace is watching."
     refute_includes response.body, "fp-empty-state"
     assert_equal 1, response.body.scan(/<h1[\s>]/i).length
@@ -472,6 +478,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "md:grid-cols-2"
     refute_includes response.body, "data-recording-studio-default-layout"
     refute_includes response.body, "flat-pack--pagination-infinite"
+    assert_select "[data-turbo-frame=_top]", count: 0
   ensure
     RecordingStudioFollowable.configuration.page_size = RecordingStudioFollowable::Configuration::DEFAULT_PAGE_SIZE
   end
@@ -750,6 +757,101 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_follows_list_card
     refute_includes response.body, "md:grid-cols-2"
     refute_includes response.body, "flat-pack--pagination-infinite"
+    assert_select "[data-turbo-frame=_top]", count: 0
+  end
+
+  test "modal frame renders following inside the screen without the page layout" do
+    list_root = RecordingStudio.create_root_recording!(Workspace.create!(name: "Modal list #{SecureRandom.hex(4)}"), actor: @admin)
+    RecordingStudioAccessible.bootstrap_owner_access!(recording: list_root, actor: @admin)
+    switch_to_workspace(list_root)
+    studio = RecordingStudio.root_recording_for(Workspace.find_by!(name: "Studio Workspace"))
+    %w[Alpha Bravo Charlie].each do |title|
+      page = Page.create!(title: title)
+      recording = RecordingStudio.record!(
+        action: "created",
+        recordable: page,
+        root_recording: studio,
+        parent_recording: studio
+      ).recording
+      RecordingStudioFollowable.follow(target: recording, root: list_root, actor: @admin)
+    end
+    RecordingStudioFollowable.configuration.page_size = 2
+
+    get recording_studio_followable.follows_path, headers: follows_modal_headers
+
+    assert_response :success
+    assert_select "turbo-frame##{FOLLOWS_MODAL_FRAME}"
+    assert_select "[data-fp-screen][data-title=?]", "Follow"
+    assert_select "h1", count: 0
+    assert_select "nav.flat-pack-page-nav", count: 0
+    refute_includes response.body, "data-recording-studio-default-layout"
+    refute_includes response.body, "md:grid-cols-2"
+    assert_select "p.fp-text", text: "What you follow"
+    assert_modal_tab_switcher(selected: "Following")
+    assert_select "ul[data-pagination-content] a[data-turbo-frame=_top]", text: "Charlie"
+    assert_select "ul[data-pagination-content] a[data-turbo-frame=_top]", text: "Bravo"
+    assert_select "[data-turbo-frame=_top]", text: "Following", count: 0
+    assert_select "[data-turbo-frame=_top]", text: "Followers", count: 0
+    assert_includes response.body, "flat-pack--pagination-infinite"
+    assert_includes response.body, "modal=#{FOLLOWS_MODAL_ID}"
+    assert_includes response.body, "Unfollow"
+  ensure
+    RecordingStudioFollowable.configuration.page_size = RecordingStudioFollowable::Configuration::DEFAULT_PAGE_SIZE
+  end
+
+  test "modal frame followers rows link out of the frame" do
+    switch_to_client_workspace
+    studio = RecordingStudio.root_recording_for(Workspace.find_by!(name: "Studio Workspace"))
+    RecordingStudioFollowable.follow(target: @client, root: studio, actor: @admin)
+    RecordingStudioFollowable.configuration.follower_url = ->(_follow) { "/pages/#{@page.id}" }
+
+    get recording_studio_followable.follows_path(tab: "followers"), headers: follows_modal_headers
+
+    assert_response :success
+    assert_select "turbo-frame##{FOLLOWS_MODAL_FRAME}"
+    assert_select "[data-fp-screen][data-title=?]", "Followers"
+    assert_modal_tab_switcher(selected: "Followers")
+    assert_select "ul[data-pagination-content] a[href=?][data-turbo-frame=_top]", "/pages/#{@page.id}", text: "Studio Workspace"
+    refute_includes response.body, "md:grid-cols-2"
+    refute_includes response.body, "data-recording-studio-default-layout"
+    refute_includes response.body, "Unfollow"
+    refute_includes response.body, "nav.flat-pack-page-nav"
+  end
+
+  test "modal xhr slice keeps row links on the top frame" do
+    list_root = RecordingStudio.create_root_recording!(Workspace.create!(name: "Modal xhr #{SecureRandom.hex(4)}"), actor: @admin)
+    RecordingStudioAccessible.bootstrap_owner_access!(recording: list_root, actor: @admin)
+    switch_to_workspace(list_root)
+    studio = RecordingStudio.root_recording_for(Workspace.find_by!(name: "Studio Workspace"))
+    pages = %w[Alpha Bravo Charlie].map do |title|
+      page = Page.create!(title: title)
+      recording = RecordingStudio.record!(
+        action: "created",
+        recordable: page,
+        root_recording: studio,
+        parent_recording: studio
+      ).recording
+      RecordingStudioFollowable.follow(target: recording, root: list_root, actor: @admin)
+      page
+    end
+    RecordingStudioFollowable.configuration.page_size = 2
+
+    get recording_studio_followable.follows_path, headers: follows_modal_headers
+
+    cursor = CGI.unescape(CGI.unescapeHTML(response.body[/cursor=([^"&]+)/, 1].to_s))
+    assert cursor.present?
+
+    get recording_studio_followable.follows_path(cursor: cursor, modal: FOLLOWS_MODAL_ID),
+        headers: { "X-Requested-With" => "XMLHttpRequest" }
+
+    assert_response :success
+    assert_includes response.body, "Alpha"
+    assert_select "turbo-frame", count: 0
+    refute_includes response.body, "md:grid-cols-2"
+    alpha = pages.first
+    assert_select "a[href=?][data-turbo-frame=_top]", "/pages/#{alpha.id}", text: "Alpha"
+  ensure
+    RecordingStudioFollowable.configuration.page_size = RecordingStudioFollowable::Configuration::DEFAULT_PAGE_SIZE
   end
 
   private
@@ -778,6 +880,19 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".fp-top-nav__right a.fp-button-current", count: 0
   end
 
+  def follows_modal_headers
+    { "Turbo-Frame" => FOLLOWS_MODAL_FRAME }
+  end
+
+  def assert_modal_tab_switcher(selected:)
+    following = recording_studio_followable.follows_path
+    followers = recording_studio_followable.follows_path(tab: "followers")
+    assert_select "turbo-frame##{FOLLOWS_MODAL_FRAME} a[href=?]", following, text: "Following", count: 1
+    assert_select "turbo-frame##{FOLLOWS_MODAL_FRAME} a[href=?]", followers, text: "Followers", count: 1
+    active = selected == "Followers" ? followers : following
+    assert_select "turbo-frame##{FOLLOWS_MODAL_FRAME} a[href=?][aria-current]", active, text: selected, count: 1
+  end
+
   def assert_follows_default_layout
     assert_select "body[data-recording-studio-default-layout=true]", count: 1
     assert_select "nav.flat-pack-page-nav[aria-label='Page navigation'][data-controller='flat-pack--page-nav']", count: 1
@@ -797,17 +912,21 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def assert_empty_state(title, description: nil, icon: :bookmark)
-    assert_select ".fp-empty-state h3", text: title
+    states = css_select(".fp-empty-state").reject { |node| node.ancestors("#follows-browser").any? }
+    assert_equal 1, states.length
+    assert_equal title, states.first.at_css("h3")&.text
+    paragraphs = states.first.css("p")
     if description
-      assert_select ".fp-empty-state p", text: description
+      assert_equal [description], paragraphs.map { |node| node.text }
     else
-      assert_select ".fp-empty-state p", count: 0
+      assert_empty paragraphs
     end
+    icons = states.first.css("svg")
     if icon
-      assert_select ".fp-empty-state svg", count: 1
-      assert_includes response.body, EMPTY_STATE_ICON_MARK.fetch(icon)
+      assert_equal 1, icons.length
+      assert_includes icons.first.to_html, EMPTY_STATE_ICON_MARK.fetch(icon)
     else
-      assert_select ".fp-empty-state svg", count: 0
+      assert_empty icons
     end
   end
 

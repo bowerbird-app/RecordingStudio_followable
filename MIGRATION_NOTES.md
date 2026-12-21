@@ -1,5 +1,26 @@
 # Development notes
 
+## Unreleased
+
+No Followable migration. No new setting. No Flatpack bump. Followable stays on Flatpack 0.2.0.
+
+`GET /follows` still uses the core layout, the page nav, and the two-column grid. A host can also open that path in a Flatpack modal it owns. Render `FlatPack::Modal` with `navigable: true` and `src:` set to the follows path, and a trigger with `data-modal-id`. Flatpack sends `Turbo-Frame: <id>-screen`. The response is that frame. Following and Followers stay in the frame. A row link opens the item on the full page. Infinite scroll adds `modal=<id>` to the next page URL so later rows do the same.
+
+```erb
+<%= render FlatPack::Button::Component.new(
+  text: "Following",
+  type: "button",
+  data: { modal_id: "follows-browser" }
+) %>
+
+<%= render FlatPack::Modal::Component.new(
+  id: "follows-browser",
+  title: "Following",
+  navigable: true,
+  src: follows_path
+) %>
+```
+
 ## Host upgrade to 0.16.3
 
 No Followable migration. No new dependency.

@@ -74,13 +74,30 @@
       <% end %>
 
       <% card.footer do %>
-        <%= render FlatPack::Button::Component.new(
-          text: "See the full list",
-          style: :ghost,
-          size: :md,
-          href: recording_studio_followable.follows_path
-        ) %>
+        <%= render FlatPack::Cluster::Component.new(gap: :sm, justify: :start) do %>
+          <%= render FlatPack::Button::Component.new(
+            text: "See the full list",
+            style: :ghost,
+            size: :md,
+            href: recording_studio_followable.follows_path
+          ) %>
+          <%= render FlatPack::Button::Component.new(
+            text: "Browse follows",
+            type: "button",
+            style: :secondary,
+            size: :md,
+            data: { modal_id: "follows-browser" }
+          ) %>
+        <% end %>
       <% end %>
     <% end %>
   </div>
+
+  <%= render FlatPack::Modal::Component.new(
+    id: "follows-browser",
+    title: "Following",
+    size: :lg,
+    navigable: true,
+    src: recording_studio_followable.follows_path
+  ) %>
 </div>

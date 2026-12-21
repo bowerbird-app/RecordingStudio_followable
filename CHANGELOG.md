@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `/follows` renders inside a host `FlatPack::Modal` (`navigable: true`, `src:` set to the follows path). The full page is unchanged.
+
+### Upgrade notes
+- No Followable migration. No new setting. No Flatpack bump. Followable stays on Flatpack 0.2.0.
+- To open follows in a modal, render `FlatPack::Modal` on a host page with `navigable: true` and `src:` set to the follows path. Add a trigger with `data-modal-id` set to that modal id. See README, "Open follows in a modal".
+
 ## [0.16.3] - 2026-12-17
 
 ### Changed

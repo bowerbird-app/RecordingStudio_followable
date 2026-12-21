@@ -2,6 +2,8 @@
 
 module RecordingStudioFollowable
   class FollowsController < ApplicationController
+    include ModalScreen
+
     def index
       @follow_root = configured_root
       raise RecordingStudioFollowable::NotAuthorized if @follow_root.blank? || !view_on_root?(@follow_root)

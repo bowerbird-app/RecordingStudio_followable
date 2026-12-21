@@ -27,6 +27,19 @@ module RecordingStudioFollowable
       @tab == "followers"
     end
 
+    def follow_row_link(url)
+      link = { href: url }
+      link[:data] = { turbo_frame: "_top" } if modal_screen?
+      link
+    end
+
+    def follows_next_page_path(cursor:, tab: nil)
+      query = { cursor: cursor }
+      query[:tab] = tab if tab.present?
+      query[:modal] = modal_screen_id if modal_screen?
+      follows_path(query)
+    end
+
     def follows_page_title
       source = RecordingStudioFollowable.configuration.title
       text = source.nil? ? default_follows_page_title : call_or_text(source)

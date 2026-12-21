@@ -13,7 +13,7 @@
     ) do |item| %>
       <% item.with_title do %>
         <% if url.present? %>
-          <%= render FlatPack::Link::Component.new(href: url) do %>
+          <%= render FlatPack::Link::Component.new(**follow_row_link(url)) do %>
             <%= title %>
           <% end %>
         <% else %>
@@ -26,7 +26,7 @@
 <% end %>
 <% if next_cursor.present? %>
   <%= render FlatPack::PaginationInfinite::Component.new(
-    url: follows_path(cursor: next_cursor),
+    url: follows_next_page_path(cursor: next_cursor),
     has_more: true,
     loading_variant: :inline,
     insert_mode: :append
