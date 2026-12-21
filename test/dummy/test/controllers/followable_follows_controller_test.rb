@@ -887,6 +887,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
   def assert_modal_tab_switcher(selected:)
     following = recording_studio_followable.follows_path
     followers = recording_studio_followable.follows_path(tab: "followers")
+    assert_select "turbo-frame##{FOLLOWS_MODAL_FRAME} div.inline-flex.self-start", count: 1
     assert_select "turbo-frame##{FOLLOWS_MODAL_FRAME} a[href=?]", following, text: "Following", count: 1
     assert_select "turbo-frame##{FOLLOWS_MODAL_FRAME} a[href=?]", followers, text: "Followers", count: 1
     active = selected == "Followers" ? followers : following

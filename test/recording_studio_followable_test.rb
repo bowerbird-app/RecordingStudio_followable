@@ -324,7 +324,7 @@ class RecordingStudioFollowableTest < Minitest::Test
     assert_includes view_source, "register_page_nav"
     refute_includes view_source, "nav.with_item"
     assert_includes view_source, "flat_pack_modal_screen"
-    assert_includes view_source, "FlatPack::SegmentedButtons"
+    assert_includes view_source, 'FlatPack::SegmentedButtons::Component.new(class: "self-start")'
     refute_includes view_source, "FlatPack::PageTitle::Component"
     assert_includes view_source, "follows_empty_state"
     assert_includes view_source, "follows_tab_description"

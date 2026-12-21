@@ -16,7 +16,7 @@
   <%= flat_pack_modal_screen(modal_id: modal_screen_id, title: follows_page_title || t("recording_studio_followable.follows.title")) do %>
     <div class="flex w-full flex-col gap-6">
       <% if show_followers_tab? %>
-        <%= render FlatPack::SegmentedButtons::Component.new do |tabs| %>
+        <%= render FlatPack::SegmentedButtons::Component.new(class: "self-start") do |tabs| %>
           <% tabs.button(
             text: t("recording_studio_followable.follows.tab_following"),
             href: follows_path,
