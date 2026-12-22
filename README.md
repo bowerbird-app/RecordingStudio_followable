@@ -48,9 +48,9 @@ include RecordingStudio::Capabilities::FollowParent.to
 
 ## Open follows in a modal
 
-`GET /follows` is still the full page. A host can also open that path in its own Flatpack modal. There is no helper and no configuration setting. Flatpack 0.2.0 already has the modal, the screen frame, segmented buttons, and infinite scroll.
+`GET /follows` is still the full page. A host can also open that path in its own Flatpack modal. There is no helper and no configuration setting. The modal header uses the same Following and Followers registrations as the page. That needs Flatpack 0.5.23, which draws `register_page_nav` into the dialog header when the screen passes `page_nav: true`.
 
-Flatpack requests `src` with the `Turbo-Frame` header `<id>-screen`. The follows page returns that frame and skips the page layout. Following and Followers switch inside the frame. A row link targets the top frame, so the item opens on the full page. The next page URL keeps `modal=<id>` because infinite scroll fetches with `X-Requested-With` and no `Turbo-Frame` header. Those rows link out the same way.
+Flatpack requests `src` with the `Turbo-Frame` header `<id>-screen`. The follows page returns that frame and skips the page layout. The header links target that frame, so Following and Followers stay in the modal and the open tab keeps `aria-current="page"`. A row link targets the top frame, so the item opens on the full page. The next page URL keeps `modal=<id>` because infinite scroll fetches with `X-Requested-With` and no `Turbo-Frame` header. Those rows link out the same way.
 
 ```erb
 <%= render FlatPack::Button::Component.new(
@@ -67,7 +67,7 @@ Flatpack requests `src` with the `Turbo-Frame` header `<id>-screen`. The follows
 ) %>
 ```
 
-Use any modal id. The frame id is that id plus `-screen`. Put the switcher in the body. Links in the modal header leave the frame and load the whole page.
+Use any modal id. The frame id is that id plus `-screen`.
 
 ## Admin
 

@@ -878,6 +878,8 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select ".fp-top-nav__left a", text: "Followers", count: 0
     assert_select ".fp-top-nav__right a.fp-button-current", count: 0
+    assert_select ".fp-top-nav__right a[href=?][data-turbo-frame]", following, count: 0
+    assert_select ".fp-top-nav__right a[href=?][data-turbo-frame]", followers, count: 0
   end
 
   def follows_modal_headers
@@ -887,11 +889,16 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
   def assert_modal_tab_switcher(selected:)
     following = recording_studio_followable.follows_path
     followers = recording_studio_followable.follows_path(tab: "followers")
-    assert_select "turbo-frame##{FOLLOWS_MODAL_FRAME} div.inline-flex.self-start", count: 1
-    assert_select "turbo-frame##{FOLLOWS_MODAL_FRAME} a[href=?]", following, text: "Following", count: 1
-    assert_select "turbo-frame##{FOLLOWS_MODAL_FRAME} a[href=?]", followers, text: "Followers", count: 1
     active = selected == "Followers" ? followers : following
-    assert_select "turbo-frame##{FOLLOWS_MODAL_FRAME} a[href=?][aria-current]", active, text: selected, count: 1
+    quiet = selected == "Followers" ? following : followers
+    header = "turbo-frame##{FOLLOWS_MODAL_FRAME} [data-fp-screen-header-actions]"
+    [".fp-button-group-menu__row", ".fp-button-group-menu__panel"].each do |slot|
+      assert_select "#{header} #{slot} a[href=?][data-turbo-frame=?]", following, FOLLOWS_MODAL_FRAME, text: "Following", count: 1
+      assert_select "#{header} #{slot} a[href=?][data-turbo-frame=?]", followers, FOLLOWS_MODAL_FRAME, text: "Followers", count: 1
+      assert_select "#{header} #{slot} a[href=?][aria-current=page]", active, text: selected, count: 1
+      assert_select "#{header} #{slot} a[href=?][aria-current=page]", quiet, count: 0
+    end
+    refute_includes response.body, "SegmentedButtons"
   end
 
   def assert_follows_default_layout

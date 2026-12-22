@@ -12,23 +12,30 @@
   <% end %>
 <% end %>
 <% description = follows_tab_description %>
+<% if show_followers_tab? %>
+  <% tab_data = modal_screen? ? { turbo_frame: FlatPack::Modal::Component.screen_frame_id(modal_screen_id) } : nil %>
+  <% register_page_nav(
+    t("recording_studio_followable.follows.tab_following"),
+    follows_path,
+    role: :secondary,
+    aria: (followers_page? ? nil : { current: "page" }),
+    data: tab_data
+  ) %>
+  <% register_page_nav(
+    t("recording_studio_followable.follows.tab_followers"),
+    follows_path(tab: "followers"),
+    role: :secondary,
+    aria: (followers_page? ? { current: "page" } : nil),
+    data: tab_data
+  ) %>
+<% end %>
 <% if modal_screen? %>
-  <%= flat_pack_modal_screen(modal_id: modal_screen_id, title: follows_page_title || t("recording_studio_followable.follows.title")) do %>
+  <%= flat_pack_modal_screen(
+    modal_id: modal_screen_id,
+    title: follows_page_title || t("recording_studio_followable.follows.title"),
+    page_nav: true
+  ) do %>
     <div class="flex w-full flex-col gap-6">
-      <% if show_followers_tab? %>
-        <%= render FlatPack::SegmentedButtons::Component.new(class: "self-start") do |tabs| %>
-          <% tabs.button(
-            text: t("recording_studio_followable.follows.tab_following"),
-            href: follows_path,
-            selected: !followers_page?
-          ) %>
-          <% tabs.button(
-            text: t("recording_studio_followable.follows.tab_followers"),
-            href: follows_path(tab: "followers"),
-            selected: followers_page?
-          ) %>
-        <% end %>
-      <% end %>
       <% subtitle = follows_page_subtitle %>
       <% if subtitle.present? %>
         <%= render FlatPack::Text::Component.new(text: subtitle, size: :sm, style: :muted) %>
@@ -46,20 +53,6 @@
   <% content_for :subtitle, page_subtitle if page_subtitle %>
   <% flat_pack_page_nav(round: true, style: :default) do |nav| %>
     <% nav.with_back %>
-  <% end %>
-  <% if show_followers_tab? %>
-    <% register_page_nav(
-      t("recording_studio_followable.follows.tab_following"),
-      follows_path,
-      role: :secondary,
-      aria: (followers_page? ? nil : { current: "page" })
-    ) %>
-    <% register_page_nav(
-      t("recording_studio_followable.follows.tab_followers"),
-      follows_path(tab: "followers"),
-      role: :secondary,
-      aria: (followers_page? ? { current: "page" } : nil)
-    ) %>
   <% end %>
 
   <div class="flex w-full flex-col gap-6">

@@ -71,7 +71,7 @@ class RecordingStudioFollowableTest < Minitest::Test
     assert_includes gemfile, site_settings
     assert_gem_pin gemfile, "recording_studio_admin", "~> 2.20", "bowerbird-app/RecordingStudio_admin", "v2.20.0"
     assert_gem_pin gemfile, "recording_studio_user", "~> 0.41", "bowerbird-app/RecordingStudio_users", "v0.41.0"
-    assert_gem_pin gemfile, "flat_pack", "~> 0.2", "bowerbird-app/flatpack", "v0.2.0"
+    assert_gem_pin gemfile, "flat_pack", "~> 0.5", "bowerbird-app/flatpack", "v0.5.23"
     assert_includes gemfile, 'gem "rack-protection", ">= 4.2.2"'
     refute_includes gemfile, 'branch: "main"'
     refute_match(/ref:\s*"/, gemfile)
@@ -95,7 +95,7 @@ class RecordingStudioFollowableTest < Minitest::Test
                    "bowerbird-app/RecordingStudio_notifications", "v0.25.0"
     assert_gem_pin root_gemfile, "recording_studio_trashable", "~> 1.3",
                    "bowerbird-app/RecordingStudio_trashable", "v1.3.0"
-    assert_gem_pin root_gemfile, "flat_pack", "~> 0.2", "bowerbird-app/flatpack", "v0.2.0"
+    assert_gem_pin root_gemfile, "flat_pack", "~> 0.5", "bowerbird-app/flatpack", "v0.5.23"
     refute_includes root_gemfile, 'branch: "main"'
     refute_match(/ref:\s*"/, root_gemfile)
   end
@@ -323,8 +323,10 @@ class RecordingStudioFollowableTest < Minitest::Test
     assert_includes view_source, "nav.with_back"
     assert_includes view_source, "register_page_nav"
     refute_includes view_source, "nav.with_item"
-    assert_includes view_source, "flat_pack_modal_screen"
-    assert_includes view_source, 'FlatPack::SegmentedButtons::Component.new(class: "self-start")'
+    assert_includes view_source, "flat_pack_modal_screen("
+    assert_includes view_source, "page_nav: true"
+    assert_includes view_source, "screen_frame_id(modal_screen_id)"
+    refute_includes view_source, "SegmentedButtons"
     refute_includes view_source, "FlatPack::PageTitle::Component"
     assert_includes view_source, "follows_empty_state"
     assert_includes view_source, "follows_tab_description"
@@ -349,7 +351,7 @@ class RecordingStudioFollowableTest < Minitest::Test
     follower_rows = File.read(
       File.expand_path("../app/views/recording_studio_followable/follows/_follower_rows.html.erb", __dir__)
     )
-    assert_includes view_source, "SegmentedButtons"
+    refute_includes view_source, "FlatPack::SegmentedButtons"
     assert_includes view_source, "followers_empty_state"
     assert_includes follower_rows, "FlatPack::Card::Component.new(padding: :none, border: :default"
     assert_includes follower_rows, "FlatPack::List::Component.new(divider: true"
