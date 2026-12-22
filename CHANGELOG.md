@@ -7,13 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-22
+
 ### Added
 - A new Follow sends the `:new_follower` notification to direct members of the followed item's root. Title is `New follower`. Body is `Someone started following %{target}.` The URL is the mounted followers page. Copy does not name the follower.
 - `config.notify_on_follow` defaults to `true`. Set it to `false` to skip that notice.
 - Hosts override the copy by registering `:new_follower` before Followable's default registration.
 
 ### Upgrade notes
-- No Followable migration. `VERSION` stays `0.18.0`.
+- No Followable migration. Bump to `0.19.0`.
 - Leave `notify_on_follow` unset and a new Follow notifies the followed workspace. Set `config.notify_on_follow = false` to keep the old silence.
 - Register `:new_follower` yourself to replace the default title and body. Keep that copy generic.
 

@@ -1,5 +1,13 @@
 # Development notes
 
+## Host upgrade to 0.19.0
+
+No Followable migration. Bump to `0.19.0`.
+
+A new Follow sends `:new_follower` to direct members of the followed item's root. Title is `New follower`. Body is `Someone started following %{target}.` The URL is the mounted followers page. Copy does not name the follower.
+
+`config.notify_on_follow` defaults to `true`. Set it to `false` to skip that notice. Register `:new_follower` yourself to replace the default title and body. Keep that copy generic.
+
 ## Host upgrade to 0.18.0
 
 No Followable migration. No new Followable setting. Bump to `0.18.0`.
