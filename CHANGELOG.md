@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- `/follows` renders inside a host `FlatPack::Modal` (`navigable: true`, `src:` set to the follows path). The full page is unchanged.
+- `/follows` renders inside a host `FlatPack::Modal` (`navigable: true`, `src:` set to the follows path). The dialog body is the list. The full page is unchanged.
 
 ### Changed
 - Following and Followers in that modal are the same `register_page_nav` links, drawn in the dialog header with `page_nav: true`.

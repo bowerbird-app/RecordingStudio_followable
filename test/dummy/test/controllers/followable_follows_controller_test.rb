@@ -786,7 +786,8 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav.flat-pack-page-nav", count: 0
     refute_includes response.body, "data-recording-studio-default-layout"
     refute_includes response.body, "md:grid-cols-2"
-    assert_select "p.fp-text", text: "What you follow"
+    refute_includes response.body, "What you follow"
+    refute_includes response.body, "Newest first"
     assert_modal_tab_switcher(selected: "Following")
     assert_select "ul[data-pagination-content] a[data-turbo-frame=_top]", text: "Charlie"
     assert_select "ul[data-pagination-content] a[data-turbo-frame=_top]", text: "Bravo"
@@ -814,6 +815,8 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_select "ul[data-pagination-content] a[href=?][data-turbo-frame=_top]", "/pages/#{@page.id}", text: "Studio Workspace"
     refute_includes response.body, "md:grid-cols-2"
     refute_includes response.body, "data-recording-studio-default-layout"
+    refute_includes response.body, "Who follows you"
+    refute_includes response.body, "Newest first"
     refute_includes response.body, "Unfollow"
     refute_includes response.body, "nav.flat-pack-page-nav"
   end

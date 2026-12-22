@@ -35,16 +35,7 @@
     title: follows_page_title || t("recording_studio_followable.follows.title"),
     page_nav: true
   ) do %>
-    <div class="flex w-full flex-col gap-6">
-      <% subtitle = follows_page_subtitle %>
-      <% if subtitle.present? %>
-        <%= render FlatPack::Text::Component.new(text: subtitle, size: :sm, style: :muted) %>
-      <% end %>
-      <% if description.present? %>
-        <%= render FlatPack::Text::Component.new(text: description, size: :sm, style: :muted) %>
-      <% end %>
-      <%= follows_list %>
-    </div>
+    <%= follows_list %>
   <% end %>
 <% else %>
   <% page_title = follows_page_title %>
