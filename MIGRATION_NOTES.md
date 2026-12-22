@@ -1,5 +1,31 @@
 # Development notes
 
+## Unreleased: followers gate
+
+No Followable migration. No new Followable setting. `VERSION` stays `0.17.0` until this ships.
+
+Recording Studio must be `>= 7.12.0`. `recording_studio_deny` landed in 7.12.0. Development Gemfiles pin tag `v7.12.0`.
+
+`ListFollowers` checks the Core gate `followable.followers` after Accessible `:view`. No registered check allows the list. A deny raises `RecordingStudioFollowable::GateDeniedError` with the host `GateDecision`. The follows page passes that decision to `recording_studio_deny`. The Followers tab stays on the page. API and MCP `followers` return 403 with `decision.reason`.
+
+Followable does not write the panel. The host sets `redirect_to`, `reason`, and `details` (`title`, `subtitle`, `button`).
+
+```ruby
+RecordingStudio.register_gate("followable.followers", "members") do |actor:, recording:, **|
+  next true if member?(actor, recording)
+
+  RecordingStudio::GateDecision.deny(
+    redirect_to: "/plans",
+    reason: "Followers are for members",
+    details: {
+      title: "Members can see followers",
+      subtitle: "Join to see who follows this.",
+      button: "See plans"
+    }
+  )
+end
+```
+
 ## Host upgrade to 0.17.0
 
 No Followable migration. No new setting. Bump to `0.17.0`. Opening `/follows` in a modal needs Flatpack 0.5.23. Development Gemfiles pin `~> 0.5` at tag `v0.5.23`.

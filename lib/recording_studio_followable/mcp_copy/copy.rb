@@ -33,8 +33,9 @@ module RecordingStudioFollowable
         followers:
           "Each item is a follow stored under a workspace that points at this recording. Run this on " \
           "the recording whose follows you want. The recording must already exist. Calling again " \
-          "returns the current list. When nobody is following, the list is empty. Returns an array " \
-          "of follows, each with id, type, root_id, parent_id, and target_id."
+          "returns the current list. When nobody is following, the list is empty. If a host gate " \
+          "denies this list, the call is rejected and the message is that gate's reason. Returns an " \
+          "array of follows, each with id, type, root_id, parent_id, and target_id."
       }.freeze
       ROOT_ID =
         "The id of the workspace that holds this follow. " \

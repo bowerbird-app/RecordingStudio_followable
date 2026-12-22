@@ -62,7 +62,8 @@ module RecordingStudioFollowable
           "GET /api/v1/{resource}/{id}/actions/followers. Path id is the recording. No request body. " \
           "200 returns an array of follows that point at it, each with id, type, root_id, parent_id, and target_id. " \
           "The array is empty when nobody is following. " \
-          "403 is error code forbidden when the caller cannot see the recording. " \
+          "403 is error code forbidden when the caller cannot see the recording, " \
+          "or when a host gate denies this list. The message is that gate's reason. " \
           "404 is error code not_found when the path id is missing or trashed. " \
           "422 is error code invalid_input when the request has an unknown field.",
         response_description:

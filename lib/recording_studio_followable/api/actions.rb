@@ -64,6 +64,15 @@ module RecordingStudioFollowable
           RecordingStudioFollowable.followers(recording: context.recording, actor: context.actor).map do |recording|
             Actions::FOLLOW_SERIALIZER.call(recording)
           end
+        rescue RecordingStudioFollowable::GateDeniedError => e
+          deny_gate!(e)
+        end
+
+        def self.deny_gate!(error)
+          reason = error.decision.reason
+          raise RecordingStudioApi::AuthorizationError, reason if defined?(RecordingStudioApi::AuthorizationError)
+
+          raise error
         end
       end
 

@@ -14,7 +14,7 @@ class RecordingStudioFollowableTest < Minitest::Test
   def test_gemspec_pins_recording_studio_7
     gemspec = File.read(File.expand_path("../recording_studio_followable.gemspec", __dir__))
 
-    assert_includes gemspec, 'spec.add_dependency "recording_studio", ">= 7.0", "< 8.0"'
+    assert_includes gemspec, 'spec.add_dependency "recording_studio", ">= 7.12.0", "< 8.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_accessible", ">= 0.44.0", "< 2.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_notifications", ">= 0.25.0", "< 2.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_trashable", ">= 0.17.0", "< 2.0"'
@@ -47,7 +47,7 @@ class RecordingStudioFollowableTest < Minitest::Test
   def test_dummy_gemfile_pins_verified_core_7_github_tags
     gemfile = File.read(File.expand_path("dummy/Gemfile", __dir__))
 
-    assert_gem_pin gemfile, "recording_studio", "~> 7.8", "bowerbird-app/RecordingStudio", "v7.8.0"
+    assert_gem_pin gemfile, "recording_studio", "~> 7.12", "bowerbird-app/RecordingStudio", "v7.12.0"
     assert_gem_pin gemfile, "recording_studio_accessible", "~> 0.58",
                    "bowerbird-app/RecordingStudio_accessible", "v0.58.0"
     assert_gem_pin gemfile, "recording_studio_trashable", "~> 1.3", "bowerbird-app/RecordingStudio_trashable", "v1.3.0"
@@ -80,7 +80,7 @@ class RecordingStudioFollowableTest < Minitest::Test
     refute_includes gemfile, "allow_unauthorized_writes"
 
     root_gemfile = File.read(File.expand_path("../Gemfile", __dir__))
-    assert_gem_pin root_gemfile, "recording_studio", "~> 7.8", "bowerbird-app/RecordingStudio", "v7.8.0"
+    assert_gem_pin root_gemfile, "recording_studio", "~> 7.12", "bowerbird-app/RecordingStudio", "v7.12.0"
     assert_gem_pin root_gemfile, "recording_studio_accessible", "~> 0.58",
                    "bowerbird-app/RecordingStudio_accessible", "v0.58.0"
     assert_gem_pin root_gemfile, "recording_studio_api", "~> 1.31", "bowerbird-app/RecordingStudio_api", "v1.31.0"

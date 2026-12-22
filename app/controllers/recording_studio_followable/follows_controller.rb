@@ -10,6 +10,8 @@ module RecordingStudioFollowable
 
       load_follows_page
       render_xhr_rows if request.xhr?
+    rescue RecordingStudioFollowable::GateDeniedError => e
+      recording_studio_deny(e.decision.redirect_to, decision: e.decision)
     rescue RecordingStudioFollowable::NotAuthorized, RecordingStudioFollowable::InvalidFollow,
            ActiveRecord::RecordNotFound
       respond_unauthorized

@@ -24,7 +24,7 @@ Gem::Specification.new do |spec|
   end
 
   spec.add_dependency "rails", "~> 8.1.0"
-  spec.add_dependency "recording_studio", ">= 7.0", "< 8.0"
+  spec.add_dependency "recording_studio", ">= 7.12.0", "< 8.0"
   spec.add_dependency "recording_studio_accessible", ">= 0.44.0", "< 2.0"
   spec.add_dependency "recording_studio_notifications", ">= 0.25.0", "< 2.0"
   spec.add_dependency "recording_studio_trashable", ">= 0.17.0", "< 2.0"
