@@ -379,4 +379,4 @@ Alice (`alice@example.com`), Bob, and Charlie share Client Workspace. Getting St
 
 ## Version
 
-The gem version is `0.17.0`.
+The gem version is `0.18.0`.
