@@ -46,6 +46,29 @@ include RecordingStudio::Capabilities::FollowParent.to
 7. Register a Notifications type with `scope: :root` before you call `notify_followers`. Pass `label_key:`, `description_key:`, `title_key:`, `body_key:`, and `trigger_key:` as full I18n keys. Do not resolve those keys at boot. `trigger_key` is the "Sent when..." sentence. Also pass `params:` (an array, possibly empty) and `sample_params:` covering every declared param. Dummy registers `:followed_update` with keys under `recording_studio_followable.notifications.followed_update` and `params: [:page]`.
 8. Register the followed type and the root type with Recording Studio API so `follow`, `unfollow`, `followers`, and `follows` appear. Do not register `notify_followers`. This gem registers those capability actions in `recording_studio_followable.register_api` before Rails `:finisher_hook`, so they exist when `after_initialize` runs (including Recording Studio MCP catalog `validate!`).
 
+## Open follows in a modal
+
+`GET /follows` is still the full page. A host can also open that path in its own Flatpack modal. There is no helper and no configuration setting. The modal header uses the same Following and Followers registrations as the page. That needs Flatpack 0.5.23, which draws `register_page_nav` into the dialog header when the screen passes `page_nav: true`.
+
+Flatpack requests `src` with the `Turbo-Frame` header `<id>-screen`. The follows page returns that frame and skips the page layout. The header links target that frame, so Following and Followers stay in the modal and the open tab keeps `aria-current="page"`. The dialog body is the list. The subtitle and the line under the heading stay on the full page. A row link targets the top frame, so the item opens on the full page. The next page URL keeps `modal=<id>` because infinite scroll fetches with `X-Requested-With` and no `Turbo-Frame` header. Those rows link out the same way.
+
+```erb
+<%= render FlatPack::Button::Component.new(
+  text: "Following",
+  type: "button",
+  data: { modal_id: "follows-browser" }
+) %>
+
+<%= render FlatPack::Modal::Component.new(
+  id: "follows-browser",
+  title: "Following",
+  navigable: true,
+  src: follows_path
+) %>
+```
+
+Use any modal id. The frame id is that id plus `-screen`.
+
 ## Admin
 
 Recording Studio Admin is optional. This gem does not depend on it. When the host loads Admin `~> 2.20`, a `to_prepare` block registers a view-only Follows section, screen, and widgets. Nothing in that slice calls `notify_followers`, `ListFollowers`, or `ListFollows`.
@@ -324,7 +347,7 @@ Dummy screenshots from this version:
 ![Following list](docs/screenshots/follows-list.png)
 ![Inbox notice](docs/screenshots/notification-inbox.png)
 
-- Home: one title and `follow_button` for Getting Started, using the default look
+- Home: one title and `follow_button` for Getting Started, using the default look. Browse follows opens `/follows` in a navigable modal. See the full list still opens the page.
 - A page show uses `follow: { style: :ghost, label: "Watch" }` and `following: { style: :ghost, label: "Watching" }`
 - Following dropdown: Unfollow with `minus-circle`
 - `/recording_studio_followable/follows`: core's default layout, with the history back button. The dummy sets the heading to "Pages you follow" on Following and "People who follow you" on Followers, with the subtitle "Newest first". Leave `config.title` and `config.subtitle` unset and the heading is "Follow" or "Followers" with no subtitle. Each row leads with an avatar of the item's number. Leave `followed_avatar` and `follower_avatar` unset and the rows are text only. Following and Followers sit in the top right of the nav. The back button stays on the left. The open link has `aria-current="page"` and no selected paint. A short line under the heading reads "What you follow" or "Who follows you". Below that, a `FlatPack::Grid` (`cols: 2`) puts the list in column one. Column two is empty. A phone shows one column. Each list is one `FlatPack::Card` (`padding: :none`, `border: :default`) around a divided `FlatPack::List`. Titles link. Following rows use `follow_button`. `PaginationInfinite` appends the next page into that list, still in column one. Followers is the same list without Unfollow. An empty list uses `FlatPack::EmptyState` outside the card, in the same column

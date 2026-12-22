@@ -32,11 +32,11 @@ Then open the app and sign in with:
 
 ## Useful routes
 
-- `/` - dummy app home page
+- `/` - dummy app home page. Browse follows opens Following in a navigable modal (`follows-browser`). See the full list opens the page.
 - `/recording_studio` - redirects to `/` while the mounted Recording Studio engine stays available under that prefix for non-root routes
 - `/users/sign_in` - Devise sign-in page
 - `/up` - Rails health check
-- `/recording_studio_followable/follows` - Following and Followers for the open workspace. Followers is `?tab=followers`. Both lists use a divided `FlatPack::List` and `PaginationInfinite`. An empty list uses `FlatPack::EmptyState`
+- `/recording_studio_followable/follows` - Following and Followers for the open workspace. Followers is `?tab=followers`. Both lists use a divided `FlatPack::List` and `PaginationInfinite`. An empty list uses `FlatPack::EmptyState`. The same path fills the home modal when Flatpack sends `Turbo-Frame: follows-browser-screen`. Those tabs sit in the modal header.
 - `/pages` - pages in the open workspace
 - `/sample` - public page. Follow shows for a signed-out visitor and for a member who can edit the open workspace. A member who can only view that workspace sees no follow control.
 - `/notifications` - inbox from Recording Studio Notifications
