@@ -2,7 +2,7 @@
 
 `recording_studio_followable` lets a workspace follow an item that lives anywhere in Recording Studio. A Follow is a Recording Studio item stored under that workspace. It only points at the followed item. People with access to the workspace can add, change, or remove Follows. Accessible owns those grants. This gem does not add a second permission system.
 
-Host code decides when followers should hear about something. Call `notify_followers` from Ruby. That method is not on the HTTP API or MCP.
+A new Follow notifies members of the followed item's workspace by default. The notice stays generic, so it does not name who followed. Host code can also call `notify_followers` from Ruby when followers should hear about something. That method is not on the HTTP API or MCP.
 
 ## Install
 
@@ -151,6 +151,18 @@ RecordingStudioFollowable.followers(recording: page_recording, actor: current_us
 ```
 
 `target` and `root` can be a Recording Studio recording or the recordable it wraps. The Follow always sits under the root, like a list. Follow and unfollow are idempotent. One kept Follow exists per root and target.
+
+A new Follow sends the `:new_follower` notification to people with a direct Accessible grant on the followed item's root. The actor who followed is left out. A Follow of an item in the same root sends nothing. Returning an existing Follow sends nothing. `config.notify_on_follow` defaults to `true`. Set it to `false` to skip the notice.
+
+The default type is registered after boot unless the host already registered `:new_follower`. Title is `New follower`. Body is `Someone started following %{target}.` `%{target}` is the followed item's title or name, or `this` when both are blank. The URL is the mounted Followable followers page (`/follows?tab=followers` on the engine mount). Opening that URL runs the `followable.followers` gate when a host registered one. The notice does not include the follower's name or workspace.
+
+Override the copy by registering `:new_follower` yourself with your own `title_key` and `body_key`. Keep the words generic. Do not put the follower in the title, body, or params.
+
+```ruby
+RecordingStudioFollowable.configure do |config|
+  config.notify_on_follow = false
+end
+```
 
 Without `limit` or `cursor`, `follows` and `followers` return the full relation, newest first (`created_at`, then `id`). Pass `limit`, or `cursor`, and the method returns a `FollowsPage` of that slice plus `next_cursor` for the next keyset page. A cursor with no limit uses `config.page_size`.
 

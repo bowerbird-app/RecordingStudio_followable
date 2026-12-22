@@ -22,7 +22,9 @@ module RecordingStudioFollowable
           existing = FollowQuery.active_for(root: @root, target: @target)
           return existing if existing
 
-          create_follow!
+          follow = create_follow!
+          NotifyNewFollower.call(follow: follow, target: @target, root: @root, actor: @actor)
+          follow
         end
       end
 

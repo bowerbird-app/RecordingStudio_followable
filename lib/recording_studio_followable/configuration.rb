@@ -4,11 +4,13 @@ require "recording_studio/layout"
 require "recording_studio_followable/button_appearance"
 require "recording_studio_followable/followers_configuration"
 require "recording_studio_followable/avatar_configuration"
+require "recording_studio_followable/notifications_configuration"
 
 module RecordingStudioFollowable
   class Configuration
     include FollowersConfiguration
     include AvatarConfiguration
+    include NotificationsConfiguration
 
     DEFAULT_PAGE_SIZE = 25
     DEFAULT_EMPTY_STATE_TITLE = "You haven't followed anything yet."
