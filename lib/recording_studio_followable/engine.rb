@@ -101,6 +101,12 @@ module RecordingStudioFollowable
       RecordingStudioFollowable.configuration.hooks.run(:after_initialize, self)
     end
 
+    initializer "recording_studio_followable.register_new_follower_notification" do
+      config.after_initialize do
+        RecordingStudioFollowable::NewFollowerNotification.register!
+      end
+    end
+
     initializer "recording_studio_followable.apply_model_extensions" do
       config.to_prepare do
         next unless defined?(ActiveRecord::Base)

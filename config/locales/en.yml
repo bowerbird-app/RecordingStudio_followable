@@ -20,6 +20,13 @@ en:
         title: "%{page} has news"
         body: Something new is up on this page.
         trigger: Sent when a followed page has news.
+      new_follower:
+        label: New follower
+        description: Someone started following an item in this workspace.
+        title: New follower
+        body: Someone started following %{target}.
+        trigger: Sent when someone follows an item in this workspace.
+        fallback_target: this
     sign_in:
       title: Follow this page
       subtitle: We'll email you a code.

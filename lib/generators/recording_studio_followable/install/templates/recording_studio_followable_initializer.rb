@@ -2,6 +2,9 @@
 
 RecordingStudioFollowable.configure do |config|
   config.allowed_parent_types = ["Workspace"]
+  # Notify members of the followed item's workspace. Default is true.
+  # Copy stays generic so a followers paywall is not leaked.
+  # config.notify_on_follow = true
   # Optional. Return a path for a followed recording. A present value wins.
   # When this is unset or blank, a publishable item uses its published path.
   # An unpublished publishable item has no link. Other items use polymorphic_path.

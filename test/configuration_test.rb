@@ -40,6 +40,7 @@ class ConfigurationTest < Minitest::Test
     assert_nil configuration.empty_state_description
     assert_equal :bookmark, configuration.empty_state_icon
     assert_equal true, configuration.followers_tab
+    assert_equal true, configuration.notify_on_follow
     assert_equal "Nobody is following yet.", configuration.followers_empty_state_title
     assert_nil configuration.followers_recording
     assert_nil configuration.follower_label
@@ -49,6 +50,12 @@ class ConfigurationTest < Minitest::Test
 
   def test_page_size_rejects_zero
     assert_raises(ArgumentError) { @configuration.page_size = 0 }
+  end
+
+  def test_notify_on_follow_can_be_turned_off
+    @configuration.notify_on_follow = false
+
+    assert_equal false, @configuration.notify_on_follow
   end
 
   def test_resolve_current_root_calls_configured_proc

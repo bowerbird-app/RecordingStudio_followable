@@ -301,6 +301,17 @@ class FollowableServicesTest < ActiveSupport::TestCase
     assert_equal "Sent when a followed page has news.", I18n.t(type.trigger_key)
   end
 
+  test "new_follower is registered with generic locale keys" do
+    type = RecordingStudioNotifications.notification_types.fetch(:new_follower)
+
+    assert_equal "recording_studio_followable.notifications.new_follower.label", type.label_key
+    assert_equal "recording_studio_followable.notifications.new_follower.title", type.title_key
+    assert_equal "recording_studio_followable.notifications.new_follower.body", type.body_key
+    assert_equal [ :target ], type.params
+    assert_equal "New follower", I18n.t(type.title_key)
+    assert_equal "Someone started following %{target}.", I18n.t(type.body_key)
+  end
+
   test "notify_followers is idempotent for the same event key and still separates two roots" do
     other_client = RecordingStudio.create_root_recording!(Workspace.create!(name: "Other #{SecureRandom.hex(4)}"), actor: @admin)
     bootstrap(other_client, @admin)
