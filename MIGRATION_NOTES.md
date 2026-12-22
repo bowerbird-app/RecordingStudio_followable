@@ -1,8 +1,8 @@
 # Development notes
 
-## Unreleased
+## Host upgrade to 0.17.0
 
-No Followable migration. No new setting. The gem stays at 0.16.3. Opening `/follows` in a modal needs Flatpack 0.5.23. Development Gemfiles pin `~> 0.5` at tag `v0.5.23`.
+No Followable migration. No new setting. Bump to `0.17.0`. Opening `/follows` in a modal needs Flatpack 0.5.23. Development Gemfiles pin `~> 0.5` at tag `v0.5.23`.
 
 `GET /follows` still uses the core layout, the page nav, and the two-column grid. A host can also open that path in a Flatpack modal it owns. Render `FlatPack::Modal` with `navigable: true` and `src:` set to the follows path, and a trigger with `data-modal-id`. Flatpack sends `Turbo-Frame: <id>-screen`. The response is that frame. The same `register_page_nav` links are drawn in the dialog header (`page_nav: true`). Those links target the screen frame, and the open tab sets `aria-current="page"`. The dialog body is the list. The subtitle and the description line stay on the full page. A row link opens the item on the full page. Infinite scroll adds `modal=<id>` to the next page URL so later rows do the same.
 
