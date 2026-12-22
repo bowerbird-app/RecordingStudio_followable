@@ -1,8 +1,8 @@
 # Development notes
 
-## Unreleased: followers gate
+## Host upgrade to 0.18.0
 
-No Followable migration. No new Followable setting. `VERSION` stays `0.17.0` until this ships.
+No Followable migration. No new Followable setting. Bump to `0.18.0`.
 
 Recording Studio must be `>= 7.12.0`. `recording_studio_deny` landed in 7.12.0. Development Gemfiles pin tag `v7.12.0`.
 
