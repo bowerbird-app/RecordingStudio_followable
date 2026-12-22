@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Core gate `followable.followers` (`RecordingStudioFollowable::FollowersGate::NAME`). `ListFollowers` checks it after Accessible `:view`. No registered check allows the list. A deny raises `GateDeniedError` with the host's `GateDecision`.
+- `/follows?tab=followers` passes that decision to Core `recording_studio_deny`. A full page redirects to `redirect_to`, or returns 403 when it is blank. A Turbo frame renders Core's deny panel. The Followers tab stays visible.
+- API and MCP `followers` raise `RecordingStudioApi::AuthorizationError` with `decision.reason`, so the HTTP API returns 403 with that reason.
+
+### Changed
+- `recording_studio` is `>= 7.12.0, < 8.0`. Development Gemfiles pin `~> 7.12` at tag `v7.12.0`. `recording_studio_deny` landed in 7.12.0.
+
+### Upgrade notes
+- No Followable migration. No new Followable setting. This branch does not bump `VERSION` (still `0.17.0`).
+- Pin Recording Studio `v7.12.0` or newer and run `bundle update recording_studio`. A host still on 7.8 through 7.11 does not have `recording_studio_deny`.
+- Leave the gate unregistered and listing followers is unchanged. The Followers tab stays.
+- To limit who can see followers, register `followable.followers`. Followable does not supply paywall copy. Set `redirect_to`, `reason`, and `details` (`title`, `subtitle`, `button`) on the `GateDecision`.
+
 ## [0.17.0] - 2026-12-22
 
 ### Added

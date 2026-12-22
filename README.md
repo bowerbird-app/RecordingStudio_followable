@@ -23,7 +23,7 @@ bin/rails generate recording_studio_notifications:migrations
 bin/rails db:migrate
 ```
 
-Requires Recording Studio 7 (`>= 7.0, < 8.0`), Trashable 0.17 or newer, Accessible 0.44 or newer, and Notifications 0.25 or newer. Create a root with `RecordingStudio.create_root_recording!(recordable, actor:)`. `root_recording_for` only finds one. Set `config.authorize_write` and leave `allow_unauthorized_writes` unset.
+Requires Recording Studio 7.12 or newer (`>= 7.12.0, < 8.0`), Trashable 0.17 or newer, Accessible 0.44 or newer, and Notifications 0.25 or newer. Create a root with `RecordingStudio.create_root_recording!(recordable, actor:)`. `root_recording_for` only finds one. Set `config.authorize_write` and leave `allow_unauthorized_writes` unset.
 
 ## Host setup
 
@@ -155,6 +155,28 @@ RecordingStudioFollowable.followers(recording: page_recording, actor: current_us
 Without `limit` or `cursor`, `follows` and `followers` return the full relation, newest first (`created_at`, then `id`). Pass `limit`, or `cursor`, and the method returns a `FollowsPage` of that slice plus `next_cursor` for the next keyset page. A cursor with no limit uses `config.page_size`.
 
 The actor needs Accessible `:view` on the follow root to create, list, or remove Follows. Listing a recording's followers also needs `:view` on that recording. Listing follows needs `:view` on the follow root.
+
+A host can add one more check on that list, the Core gate `followable.followers` (`RecordingStudioFollowable::FollowersGate::NAME`). `ListFollowers` runs it after the view check. No registered check means the list is allowed, the same as before. A deny raises `RecordingStudioFollowable::GateDeniedError` and carries the host's `GateDecision`. That error is not `NotAuthorized`.
+
+The Followers tab stays on the page, including when a check is registered. Opening it runs the gate. A full page redirects to `decision.redirect_to`, or returns 403 when that is blank. A modal request (`Turbo-Frame` ending in `-screen`) renders Core's deny panel inside that frame. Followable does not write the title, subtitle, or button. Put those on `details`. The API and MCP `followers` actions return 403 with `decision.reason`.
+
+```ruby
+RecordingStudio.register_gate("followable.followers", "members") do |actor:, recording:, **|
+  next true if member?(actor, recording)
+
+  RecordingStudio::GateDecision.deny(
+    redirect_to: "/plans",
+    reason: "Followers are for members",
+    details: {
+      title: "Members can see followers",
+      subtitle: "Join to see who follows this.",
+      button: "See plans"
+    }
+  )
+end
+```
+
+`member?` is the host's rule. The words on the panel are the host's.
 
 Following the item itself uses a seeable check. A kept Accessible `:view` grant counts. A public page also counts, with no grant, when Accessible's audience for `config.visibility_action` (default `:"recording_studio_followable.see"`) is `:public`. A private item the actor cannot see is refused. The HTTP follow action, and the API/MCP `follow` handler, use that check. `followers` and `follows` stay on `:view`. The API gem still only routes a member action to a recording inside the credential's accessible scope. The handler no longer adds a second `:view` grant check on the target. `unfollow` still needs `:view` on the follow root only.
 
