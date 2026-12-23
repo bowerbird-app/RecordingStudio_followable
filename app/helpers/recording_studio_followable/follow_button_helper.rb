@@ -57,6 +57,18 @@ module RecordingStudioFollowable
       "Item"
     end
 
+    # Following rows are as tall as this md button. Hide a matching button on
+    # follower rows so a centered auto-height modal does not resize on tab switch.
+    def follower_row_sizer
+      face = ButtonAppearance.resolve(config: RecordingStudioFollowable.configuration.button).following
+      button = render(FlatPack::Button::Component.new(
+                        text: face.label, style: face.style, size: :md, icon: face.icon,
+                        type: "button", disabled: true, tabindex: -1
+                      ))
+      tag.span(button, aria: { hidden: true }, data: { follower_row_sizer: true },
+                       style: "visibility: hidden; pointer-events: none;")
+    end
+
     private
 
     def render_visible_follow_button(target, follow_root, follow_actor, follow:, following:)

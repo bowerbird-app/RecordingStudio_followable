@@ -357,6 +357,7 @@ class RecordingStudioFollowableTest < Minitest::Test
     assert_includes follower_rows, "FlatPack::List::Component.new(divider: true"
     assert_includes follower_rows, "FlatPack::Link::Component"
     assert_includes follower_rows, "follow_row_avatar(follow_recording, source: :follower)"
+    assert_includes follower_rows, "follower_row_sizer"
     assert_includes follower_rows, "FlatPack::PaginationInfinite::Component"
     assert_includes follower_rows, 'tab: "followers"'
     refute_includes follower_rows, "follow_button"

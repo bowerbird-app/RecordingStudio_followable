@@ -194,6 +194,17 @@ class FollowButtonHelperTest < ActionView::TestCase
     assert_nil follow_target_url(recording)
   end
 
+  test "follower_row_sizer reserves a hidden following-sized button" do
+    html = follower_row_sizer
+
+    assert_includes html, "data-follower-row-sizer"
+    assert_includes html, "aria-hidden=\"true\""
+    assert_includes html, "visibility: hidden"
+    assert_includes html, "Following"
+    assert_includes html, "disabled"
+    refute_includes html, "Unfollow"
+  end
+
   test "follow_button uses already_following instead of looking the follow up" do
     html = follow_button(@page_recording, root: @client, actor: @admin, already_following: true)
 

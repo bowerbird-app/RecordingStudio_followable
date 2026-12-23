@@ -5,7 +5,8 @@
     <% url = follower_row_url(follow_recording) %>
     <%= render FlatPack::List::Item.new(
       align: :center,
-      leading: follow_row_avatar(follow_recording, source: :follower)
+      leading: follow_row_avatar(follow_recording, source: :follower),
+      trailing: follower_row_sizer
     ) do |item| %>
       <% item.with_title do %>
         <% if url.present? %>

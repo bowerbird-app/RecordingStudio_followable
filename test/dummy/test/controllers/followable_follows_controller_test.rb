@@ -647,6 +647,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Studio Workspace"
     assert_follows_list_card
     assert_follows_page_grid
+    assert_select "[data-follower-row-sizer][aria-hidden=true] button[disabled]", minimum: 1
     refute_includes response.body, "Unfollow"
     refute_includes response.body, "flat-pack--pagination-infinite"
   end
@@ -813,6 +814,7 @@ class FollowableFollowsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-fp-screen][data-title=?]", "Followers"
     assert_modal_tab_switcher(selected: "Followers")
     assert_select "ul[data-pagination-content] a[href=?][data-turbo-frame=_top]", "/pages/#{@page.id}", text: "Studio Workspace"
+    assert_select "[data-follower-row-sizer][aria-hidden=true] button[disabled]", minimum: 1
     refute_includes response.body, "md:grid-cols-2"
     refute_includes response.body, "data-recording-studio-default-layout"
     refute_includes response.body, "Who follows you"

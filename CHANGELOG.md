@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Followers rows keep the same height as Following rows. A centered auto-height follows modal no longer shrinks and recenters when both tabs show the same number of names.
+
 ## [0.19.0] - 2026-12-22
 
 ### Added
