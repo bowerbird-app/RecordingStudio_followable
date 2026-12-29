@@ -14,7 +14,8 @@ RecordingStudio.configure do |config|
     "RecordingStudioUser::People",
     "RecordingStudioUser::Profile",
     "RecordingStudioAttachable::Attachment",
-    "RecordingStudioSiteSettings::SiteSetting"
+    "RecordingStudioSiteSettings::SiteSetting",
+    "RecordingStudioPublishable::Publishable"
   ]
 
   config.require_recordable_declarations = true

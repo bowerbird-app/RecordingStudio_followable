@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-29
+
+### Added
+- When Recording Studio Publishable 1.17 is loaded, `follow_button` on the anonymous published shell wraps a `followable_button` hydrate slot. The slot shows a signed-out Follow placeholder and never the viewer's Following or Unfollow state.
+- Followable registers the `followable_button` viewer fragment. The fragment checks that the actor can see the recording, then renders that actor's follow button. A signed-in actor who should see no button gets an empty string, so hydration replaces the signed-out placeholder.
+- `config.viewer_fragment_appearance` sets the Follow and Following look for the Phase 2 placeholder and the hydrated button. Leave it unset and Phase 2 uses `config.button`.
+- The Phase 2 signed-out placeholder is the Follow sign-in modal. Cached shell HTML omits the authenticity token and the nonce script. The modal fetches CSRF from the sign-in page before it posts.
+- When `config.current_root` is nil, the viewer fragment uses the published recording's `parent_recording`.
+- Development Gemfiles pin Publishable `~> 1.17` at tag `v1.17.0`. Publishable 1.17 requires Cache `~> 0.9`, so those Gemfiles pin Cache `v0.9.0`.
+
+### Upgrade notes
+- No Followable migration. Bump to `0.20.0`.
+- Hosts that do not load Publishable keep the current `follow_button` HTML.
+- Hosts that turn on Publishable `edge_cache_signed_in_shell` need Publishable `~> 1.17` so the public `/published/*` HTML can stay anonymous and hydrate `followable_button`.
+- Followable still does not depend on Publishable. Load Publishable in the host when published pages use the anonymous shell.
+- Publishable 1.17 needs Recording Studio Cache `~> 0.9`.
+- On the anonymous shell, per-call `follow:`, `following:`, and `root:` are ignored. Development and test log a warning. Hosts and press gems set `config.viewer_fragment_appearance` for the Phase 2 button look. Featured In should set that look to ghost for press centers.
+- When `config.current_root` is nil, the viewer fragment uses the published recording's `parent_recording`, matching the press centers kit finder.
+
 ## [0.19.0] - 2026-12-22
 
 ### Added

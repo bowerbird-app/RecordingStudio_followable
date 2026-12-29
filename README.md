@@ -194,6 +194,23 @@ Following the item itself uses a seeable check. A kept Accessible `:view` grant 
 
 `follow_button` for a signed-in person also needs `:edit` on the follow root. View access renders nothing, including when that workspace is already following. The target check is unchanged. The person does not need access to the target. A signed-out visitor still sees Follow when the target is publicly seeable. A forced follow or unfollow returns 403 when the host write policy denies the write, or when Trashable refuses the unfollow.
 
+Followable does not depend on Recording Studio Publishable. When the host loads Publishable `~> 1.17` and a public `/published/*` request is the anonymous shell (`RecordingStudioPublishable::AnonymousShell.active?`), `follow_button` wraps `publishable_hydrate_slot("followable_button")`. That HTML is a signed-out Follow placeholder. It does not read the viewer's follow state. Followable registers the matching `followable_button` fragment, which checks that the actor can see the recording and then renders that actor's button. A signed-in actor who should see no button gets an empty string. Leave Publishable unloaded, or leave the anonymous shell off, and `follow_button` stays the Phase 1 HTML.
+
+Publishable 1.17 hydrates with `GET /publishable_viewer/:uuid` and does not send the original `follow_button` call to the fragment. Phase 2 therefore ignores per-call `follow:`, `following:`, and `root:` on the anonymous shell. Invalid per-call values still raise. In development and test, Followable logs a warning when those per-call values differ from the configured Phase 2 look or when `root:` is present. Production stays quiet. The placeholder and the hydrated button both use `config.viewer_fragment_appearance`. Leave that unset and they use `config.button`. Featured In should set `config.viewer_fragment_appearance` to ghost for press centers.
+
+The signed-out placeholder is the same Follow modal as Phase 1. The cached shell omits the authenticity token and the nonce script. The modal fetches a CSRF token from the sign-in page before it posts.
+
+The fragment uses `config.current_root` when that returns a workspace. When it is nil, the fragment uses the published recording's `parent_recording`, the same fallback the press centers kit finder uses.
+
+```ruby
+RecordingStudioFollowable.configure do |config|
+  config.viewer_fragment_appearance = {
+    follow: { style: :ghost },
+    following: { style: :ghost }
+  }
+end
+```
+
 ## Button look
 
 Follow uses FlatPack style `:default`, icon `plus-circle`, and the label Follow. Following uses style `:secondary`, icon `check-circle`, and the label Following. Unfollow stays `minus-circle`. The signed-out link uses that same Follow look. A Turbo Stream replace uses it too.
@@ -391,4 +408,4 @@ Alice (`alice@example.com`), Bob, and Charlie share Client Workspace. Getting St
 
 ## Version
 
-The gem version is `0.19.0`.
+The gem version is `0.20.0`.
