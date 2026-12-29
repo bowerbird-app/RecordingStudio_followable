@@ -143,6 +143,14 @@ module RecordingStudioFollowable
       end
     end
 
+    # Optional. Same shape as Admin: no gemspec dependency. Register only when
+    # the host loaded Publishable, so signed-in-only hosts stay unchanged.
+    initializer "recording_studio_followable.register_publishable_viewer_fragment" do
+      config.to_prepare do
+        RecordingStudioFollowable::PublishableShell.register!
+      end
+    end
+
     # Recording Studio MCP runs catalog validate! from :finisher_hook. Register
     # the API actions before :run_prepare_callbacks. Append tool registration to
     # to_prepare from this initializer so it runs after other engines (Press

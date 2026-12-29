@@ -26,19 +26,16 @@ module RecordingStudioFollowable
   module FollowButtonHelper
     include FollowButtonSignIn
     include FollowButtonLookup
+    include FollowButtonAnonymousShell
 
     # already_following skips the per-row follow lookup. Nil looks it up.
     # True or false is the caller's answer for this root and target.
     def follow_button( # rubocop:disable Metrics/ParameterLists
-      recording, root: nil, actor: nil, follow: nil, following: nil, already_following: nil
+      recording, root: nil, actor: nil, follow: nil, following: nil, already_following: nil,
+      viewer_fragment: false
     )
       @already_following_target = already_following
-      target = RecordingStudioFollowable::RecordingIdentity.recording_for(recording)
-      follow_root = resolve_follow_button_root(root)
-      follow_actor = resolve_follow_button_actor(actor)
-      return unless show_follow_button?(follow_actor, follow_root, target)
-
-      render_visible_follow_button(target, follow_root, follow_actor, follow: follow, following: following)
+      render_follow_button_for(recording, root:, actor:, follow:, following:, viewer_fragment:)
     ensure
       @already_following_target = nil
     end
@@ -58,6 +55,17 @@ module RecordingStudioFollowable
     end
 
     private
+
+    def render_follow_button_for(recording, root:, actor:, follow:, following:, viewer_fragment:) # rubocop:disable Metrics/ParameterLists
+      target = RecordingStudioFollowable::RecordingIdentity.recording_for(recording)
+      return render_anonymous_follow_shell(target, follow:, following:) if anonymous_follow_shell?(viewer_fragment)
+
+      follow_root = resolve_follow_button_root(root)
+      follow_actor = resolve_follow_button_actor(actor)
+      return unless show_follow_button?(follow_actor, follow_root, target)
+
+      render_visible_follow_button(target, follow_root, follow_actor, follow:, following:)
+    end
 
     def render_visible_follow_button(target, follow_root, follow_actor, follow:, following:)
       appearance = ButtonAppearance.resolve(

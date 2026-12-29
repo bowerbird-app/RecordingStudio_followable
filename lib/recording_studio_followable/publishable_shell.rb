@@ -1,0 +1,48 @@
+# frozen_string_literal: true
+
+module RecordingStudioFollowable
+  # Optional Publishable Phase 2 wiring. Followable does not depend on
+  # Publishable; hosts that load recording_studio_publishable 1.17 get the
+  # anonymous-shell slot and the matching viewer fragment.
+  module PublishableShell
+    SLOT_NAME = "followable_button"
+
+    module_function
+
+    def register!
+      return unless defined?(::RecordingStudioPublishable)
+      return unless ::RecordingStudioPublishable.respond_to?(:register_viewer_fragment)
+
+      ::RecordingStudioPublishable.register_viewer_fragment(SLOT_NAME) do |controller:, recording:, actor:|
+        render_fragment(controller: controller, recording: recording, actor: actor)
+      end
+    end
+
+    def active?(view)
+      return false unless defined?(::RecordingStudioPublishable::AnonymousShell)
+      return false unless view.respond_to?(:request)
+
+      request = view.request
+      return false if request.blank?
+
+      ::RecordingStudioPublishable::AnonymousShell.active?(request)
+    end
+
+    def render_fragment(controller:, recording:, actor:)
+      return if actor.blank? || recording.blank?
+      return unless Visibility.see?(actor: actor, recording: recording)
+
+      view = fragment_view(controller)
+      return if view.blank? || !view.respond_to?(:follow_button)
+
+      view.follow_button(recording, actor: actor, viewer_fragment: true)
+    end
+
+    def fragment_view(controller)
+      return controller if controller.respond_to?(:follow_button)
+      return controller.view_context if controller.respond_to?(:view_context)
+
+      controller
+    end
+  end
+end

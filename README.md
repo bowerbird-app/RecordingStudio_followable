@@ -194,6 +194,8 @@ Following the item itself uses a seeable check. A kept Accessible `:view` grant 
 
 `follow_button` for a signed-in person also needs `:edit` on the follow root. View access renders nothing, including when that workspace is already following. The target check is unchanged. The person does not need access to the target. A signed-out visitor still sees Follow when the target is publicly seeable. A forced follow or unfollow returns 403 when the host write policy denies the write, or when Trashable refuses the unfollow.
 
+Followable does not depend on Recording Studio Publishable. When the host loads Publishable `~> 1.17` and a public `/published/*` request is the anonymous shell (`RecordingStudioPublishable::AnonymousShell.active?`), `follow_button` wraps `publishable_hydrate_slot("followable_button")`. That HTML is a signed-out Follow placeholder. It does not read the viewer's follow state. Followable registers the matching `followable_button` fragment, which checks that the actor can see the recording and then renders that actor's button. Leave Publishable unloaded, or leave the anonymous shell off, and `follow_button` stays the Phase 1 HTML.
+
 ## Button look
 
 Follow uses FlatPack style `:default`, icon `plus-circle`, and the label Follow. Following uses style `:secondary`, icon `check-circle`, and the label Following. Unfollow stays `minus-circle`. The signed-out link uses that same Follow look. A Turbo Stream replace uses it too.
@@ -391,4 +393,4 @@ Alice (`alice@example.com`), Bob, and Charlie share Client Workspace. Getting St
 
 ## Version
 
-The gem version is `0.19.0`.
+The gem version is `0.20.0`.

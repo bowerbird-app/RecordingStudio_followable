@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioFollowableTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.19.0", ::RecordingStudioFollowable::VERSION
+    assert_equal "0.20.0", ::RecordingStudioFollowable::VERSION
   end
 
   def test_engine_exists
@@ -57,7 +57,9 @@ class RecordingStudioFollowableTest < Minitest::Test
                    "bowerbird-app/RecordingStudio_root_switchable", "v0.17.0"
     assert_gem_pin gemfile, "recording_studio_metrics", "~> 0.10", "bowerbird-app/RecordingStudio_metrics", "v0.10.0"
     assert_gem_pin gemfile, "recording_studio_logs", "~> 0.9", "bowerbird-app/RecordingStudio_logs", "v0.9.0"
-    assert_gem_pin gemfile, "recording_studio_cache", "~> 0.8", "bowerbird-app/RecordingStudio_cache", "v0.8.0"
+    assert_gem_pin gemfile, "recording_studio_cache", "~> 0.9", "bowerbird-app/RecordingStudio_cache", "v0.9.0"
+    assert_gem_pin gemfile, "recording_studio_publishable", "~> 1.17",
+                   "bowerbird-app/RecordingStudio_publishable", "v1.17.0"
     assert_gem_pin gemfile, "recording_studio_icons", "~> 0.5", "bowerbird-app/RecordingStudio_icons", "v0.5.0"
     assert_gem_pin gemfile, "recording_studio_moveable", "~> 6.1", "bowerbird-app/RecordingStudio_moveable", "v6.1.0"
     assert_gem_pin gemfile, "recording_studio_attachable", "~> 0.34",

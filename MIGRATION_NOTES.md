@@ -1,5 +1,15 @@
 # Development notes
 
+## Host upgrade to 0.20.0
+
+No Followable migration. Bump to `0.20.0`.
+
+Followable still does not depend on Recording Studio Publishable. When the host loads Publishable `~> 1.17` and turns on `edge_cache_signed_in_shell`, `follow_button` on that anonymous shell wraps `publishable_hydrate_slot("followable_button")`. The cached HTML shows a signed-out Follow placeholder. It does not include Following or Unfollow for the signed-in viewer.
+
+Followable registers the `followable_button` fragment. The fragment returns nothing unless the actor can see the recording, then renders `follow_button` for that actor. Hosts that leave the anonymous shell off keep the previous `follow_button` HTML.
+
+Publishable 1.17 requires Recording Studio Cache `~> 0.9`. Development Gemfiles pin Cache `v0.9.0`.
+
 ## Host upgrade to 0.19.0
 
 No Followable migration. Bump to `0.19.0`.
