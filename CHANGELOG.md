@@ -10,8 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.20.0] - 2026-12-29
 
 ### Added
-- When Recording Studio Publishable 1.17 is loaded, `follow_button` on the anonymous published shell wraps a `followable_button` hydrate slot. The slot shows a signed-out Follow placeholder and never the viewer's Following or Unfollow state.
-- Followable registers the `followable_button` viewer fragment. The fragment checks that the actor can see the recording, then renders that actor's follow button.
+- When Recording Studio Publishable 1.17 is loaded, `follow_button` on the anonymous published shell wraps a `followable_button` hydrate slot. The slot shows a signed-out Follow placeholder and never the viewer's Following or Unfollow state. Per-call `follow:` / `following:` options and an explicit `root:` are stored for hydration and written as allowlisted `data-followable-*` attributes on the slot.
+- Followable registers the `followable_button` viewer fragment. The fragment checks that the actor can see the recording, then renders that actor's follow button with the stored appearance and root. A signed-in actor who should see no button gets an empty string, so hydration replaces the signed-out placeholder.
 - Development Gemfiles pin Publishable `~> 1.17` at tag `v1.17.0`. Publishable 1.17 requires Cache `~> 0.9`, so those Gemfiles pin Cache `v0.9.0`.
 
 ### Upgrade notes

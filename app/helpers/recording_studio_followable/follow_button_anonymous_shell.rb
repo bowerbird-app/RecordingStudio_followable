@@ -10,25 +10,33 @@ module RecordingStudioFollowable
       PublishableShell.active?(self)
     end
 
-    def render_anonymous_follow_shell(target, follow:, following:)
+    def render_anonymous_follow_shell(target, root:, follow:, following:)
       return if target.blank?
 
       appearance = ButtonAppearance.resolve(
         config: RecordingStudioFollowable.configuration.button, follow: follow, following: following
       )
-      wrap_follow_hydrate_slot(anonymous_follow_placeholder(target, appearance))
+      wrap_follow_hydrate_slot(
+        anonymous_follow_placeholder(target, appearance),
+        PublishableShell.slot_data(target, root:, follow:, following:)
+      )
     end
 
     def anonymous_follow_placeholder(target, appearance)
       return unless Visibility.see?(actor: nil, recording: target)
+      return unless users_otp_start?
 
-      render_sign_in_follow_button(target, appearance)
+      render FollowButtonComponent.new(
+        target: target, root: nil, following: false, follow_url: nil, unfollow_url: nil,
+        appearance: appearance, embedded: true,
+        sign_in_url: follow_sign_in_url(target, embedded: true, appearance: appearance)
+      )
     end
 
-    def wrap_follow_hydrate_slot(placeholder)
+    def wrap_follow_hydrate_slot(placeholder, data)
       return placeholder unless respond_to?(:publishable_hydrate_slot)
 
-      publishable_hydrate_slot(PublishableShell::SLOT_NAME) { placeholder }
+      publishable_hydrate_slot(PublishableShell::SLOT_NAME, data: data) { placeholder }
     end
   end
 end

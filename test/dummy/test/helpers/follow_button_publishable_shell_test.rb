@@ -17,6 +17,7 @@ class FollowButtonPublishableShellTest < ActionView::TestCase
     @page = Page.find_by!(title: "Getting Started")
     @page_recording = RecordingStudio::Recording.find_by!(recordable: @page)
     @client = RecordingStudio.root_recording_for(Workspace.find_by!(name: "Client Workspace"))
+    @studio = RecordingStudio.root_recording_for(Workspace.find_by!(name: "Studio Workspace"))
     @private_page = Page.find_or_create_by!(title: "Private notes")
     studio = RecordingStudio.root_recording_for(Workspace.find_by!(name: "Studio Workspace"))
     folder = RecordingStudio::Recording.kept.find_by!(recordable: Folder.find_by!(name: "Product Docs"))
@@ -33,6 +34,8 @@ class FollowButtonPublishableShellTest < ActionView::TestCase
     Current.actor = nil
     request.env.delete(RecordingStudioPublishable::AnonymousShell::ENV_KEY)
     RecordingStudioFollowable.configuration.button = nil
+    RecordingStudioFollowable::PublishableShell.clear_calls!
+    @view_root = nil
   end
 
   test "Phase 1 follow_button still renders the actor follow state" do
@@ -55,6 +58,9 @@ class FollowButtonPublishableShellTest < ActionView::TestCase
     refute_includes html, "Following"
     refute_includes html, "Unfollow"
     refute_includes html, "follow-button-#{@page_recording.id}-#{@client.id}"
+    refute_includes html, "authenticity_token"
+    refute_includes html, @admin.id.to_s
+    refute_includes html, @client.id.to_s
   end
 
   test "anonymous shell placeholder stays signed out on a public page" do
@@ -66,6 +72,9 @@ class FollowButtonPublishableShellTest < ActionView::TestCase
     assert_includes html, "Follow"
     assert_includes html, "follow_sign_in"
     refute_includes html, "Following"
+    refute_includes html, "authenticity_token"
+    refute_includes html, @admin.id.to_s
+    refute_includes html, @client.id.to_s
   end
 
   test "viewer fragment renders Following for an actor whose workspace follows" do
@@ -106,7 +115,80 @@ class FollowButtonPublishableShellTest < ActionView::TestCase
       actor: stranger
     )
 
-    assert_nil html
+    assert_equal "", html
+  end
+
+  test "viewer fragment returns an empty string for a view-only signed-in actor" do
+    charlie = User.find_by!(email: "charlie@example.com")
+
+    html = RecordingStudioFollowable::PublishableShell.render_fragment(
+      controller: self,
+      recording: @page_recording,
+      actor: charlie
+    )
+
+    assert_equal "", html
+  end
+
+  test "viewer fragment returns nil when the actor or recording is blank" do
+    assert_nil RecordingStudioFollowable::PublishableShell.render_fragment(
+      controller: self,
+      recording: @page_recording,
+      actor: nil
+    )
+    assert_nil RecordingStudioFollowable::PublishableShell.render_fragment(
+      controller: self,
+      recording: nil,
+      actor: @admin
+    )
+  end
+
+  test "ghost follow style survives hydration" do
+    mark_anonymous_shell!
+    html = follow_button(
+      @page_recording,
+      root: @client,
+      actor: @admin,
+      follow: { style: :ghost },
+      following: { style: :ghost }
+    )
+
+    assert_includes html, %(data-followable-follow-style="ghost")
+    assert_includes html, %(data-followable-following-style="ghost")
+    assert_includes html, %(data-fp-style="ghost")
+
+    fragment = RecordingStudioFollowable::PublishableShell.render_fragment(
+      controller: self,
+      recording: @page_recording,
+      actor: @admin
+    )
+
+    assert_includes fragment, "Follow"
+    assert_includes fragment, 'data-fp-style="ghost"'
+    refute_includes fragment, "data-publishable-hydrate-slot"
+  end
+
+  test "hydration keeps the explicit follow root from the shell call" do
+    mark_anonymous_shell!
+    follow_button(@page_recording, root: @client, actor: @admin)
+    @view_root = @studio
+
+    fragment = RecordingStudioFollowable::PublishableShell.render_fragment(
+      controller: self,
+      recording: @page_recording,
+      actor: @admin
+    )
+
+    assert_includes fragment, "follow-button-#{@page_recording.id}-#{@client.id}"
+    refute_includes fragment, "follow-button-#{@page_recording.id}-#{@studio.id}"
+  end
+
+  test "anonymous shell rejects an unknown follow style" do
+    mark_anonymous_shell!
+
+    assert_raises(ArgumentError) do
+      follow_button(@page_recording, root: @client, actor: @admin, follow: { style: :nope })
+    end
   end
 
   test "viewer fragment renders from a controller view context" do
@@ -147,6 +229,6 @@ class FollowButtonPublishableShellTest < ActionView::TestCase
   end
 
   def current_root_recording
-    @client
+    @view_root || @client
   end
 end
