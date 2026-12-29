@@ -10,8 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.20.0] - 2026-12-29
 
 ### Added
-- When Recording Studio Publishable 1.17 is loaded, `follow_button` on the anonymous published shell wraps a `followable_button` hydrate slot. The slot shows a signed-out Follow placeholder and never the viewer's Following or Unfollow state. Per-call `follow:` / `following:` options and an explicit `root:` are stored for hydration and written as allowlisted `data-followable-*` attributes on the slot.
-- Followable registers the `followable_button` viewer fragment. The fragment checks that the actor can see the recording, then renders that actor's follow button with the stored appearance and root. A signed-in actor who should see no button gets an empty string, so hydration replaces the signed-out placeholder.
+- When Recording Studio Publishable 1.17 is loaded, `follow_button` on the anonymous published shell wraps a `followable_button` hydrate slot. The slot shows a signed-out Follow placeholder and never the viewer's Following or Unfollow state.
+- Followable registers the `followable_button` viewer fragment. The fragment checks that the actor can see the recording, then renders that actor's follow button. A signed-in actor who should see no button gets an empty string, so hydration replaces the signed-out placeholder.
+- `config.viewer_fragment_appearance` sets the Follow and Following look for the Phase 2 placeholder and the hydrated button. Leave it unset and Phase 2 uses `config.button`.
 - Development Gemfiles pin Publishable `~> 1.17` at tag `v1.17.0`. Publishable 1.17 requires Cache `~> 0.9`, so those Gemfiles pin Cache `v0.9.0`.
 
 ### Upgrade notes
@@ -20,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hosts that turn on Publishable `edge_cache_signed_in_shell` need Publishable `~> 1.17` so the public `/published/*` HTML can stay anonymous and hydrate `followable_button`.
 - Followable still does not depend on Publishable. Load Publishable in the host when published pages use the anonymous shell.
 - Publishable 1.17 needs Recording Studio Cache `~> 0.9`.
+- On the anonymous shell, per-call `follow:`, `following:`, and `root:` are ignored. Hosts and press gems set `config.viewer_fragment_appearance` for the Phase 2 button look, and `config.current_root` when the follow workspace is not the default current root.
 
 ## [0.19.0] - 2026-12-22
 

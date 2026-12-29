@@ -2,6 +2,7 @@
 
 require "recording_studio/layout"
 require "recording_studio_followable/button_appearance"
+require "recording_studio_followable/button_configuration"
 require "recording_studio_followable/followers_configuration"
 require "recording_studio_followable/avatar_configuration"
 require "recording_studio_followable/notifications_configuration"
@@ -11,6 +12,7 @@ module RecordingStudioFollowable
     include FollowersConfiguration
     include AvatarConfiguration
     include NotificationsConfiguration
+    include ButtonConfiguration
 
     DEFAULT_PAGE_SIZE = 25
     DEFAULT_EMPTY_STATE_TITLE = "You haven't followed anything yet."
@@ -21,7 +23,7 @@ module RecordingStudioFollowable
     attr_accessor :allowed_parent_types, :followed_url, :current_root, :account_setup_url,
                   :followers_recording
     attr_reader :hooks, :layout, :page_size, :visibility_action, :allowed_return_origins, :button,
-                :empty_state_description, :follower_label, :follower_url
+                :viewer_fragment_appearance, :empty_state_description, :follower_label, :follower_url
 
     def initialize
       @allowed_parent_types = ["Workspace"]
@@ -33,7 +35,7 @@ module RecordingStudioFollowable
       @layout = nil
       @page_size = DEFAULT_PAGE_SIZE
       @hooks = RecordingStudio::Hooks.new
-      @button = {}.freeze
+      @button = @viewer_fragment_appearance = {}.freeze
     end
 
     def empty_state_title
@@ -46,12 +48,6 @@ module RecordingStudioFollowable
       when false then nil
       else @empty_state_icon
       end
-    end
-
-    def button=(value)
-      parsed = ButtonAppearance.parse(value)
-      parsed.each_value(&:freeze)
-      @button = parsed.freeze
     end
 
     def visibility_action=(value)

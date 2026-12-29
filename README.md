@@ -194,7 +194,18 @@ Following the item itself uses a seeable check. A kept Accessible `:view` grant 
 
 `follow_button` for a signed-in person also needs `:edit` on the follow root. View access renders nothing, including when that workspace is already following. The target check is unchanged. The person does not need access to the target. A signed-out visitor still sees Follow when the target is publicly seeable. A forced follow or unfollow returns 403 when the host write policy denies the write, or when Trashable refuses the unfollow.
 
-Followable does not depend on Recording Studio Publishable. When the host loads Publishable `~> 1.17` and a public `/published/*` request is the anonymous shell (`RecordingStudioPublishable::AnonymousShell.active?`), `follow_button` wraps `publishable_hydrate_slot("followable_button")`. That HTML is a signed-out Follow placeholder. It does not read the viewer's follow state. Per-call button options and an explicit `root:` are stored for that recording and written as allowlisted `data-followable-*` attributes on the slot. Followable registers the matching `followable_button` fragment, which checks that the actor can see the recording and then renders that actor's button with the stored appearance and root. Publishable 1.17 does not pass slot data attributes into the fragment provider, so the fragment uses the stored call rather than request params. A signed-in actor who should see no button gets an empty string. Leave Publishable unloaded, or leave the anonymous shell off, and `follow_button` stays the Phase 1 HTML.
+Followable does not depend on Recording Studio Publishable. When the host loads Publishable `~> 1.17` and a public `/published/*` request is the anonymous shell (`RecordingStudioPublishable::AnonymousShell.active?`), `follow_button` wraps `publishable_hydrate_slot("followable_button")`. That HTML is a signed-out Follow placeholder. It does not read the viewer's follow state. Followable registers the matching `followable_button` fragment, which checks that the actor can see the recording and then renders that actor's button. A signed-in actor who should see no button gets an empty string. Leave Publishable unloaded, or leave the anonymous shell off, and `follow_button` stays the Phase 1 HTML.
+
+Publishable 1.17 hydrates with `GET /publishable_viewer/:uuid` and does not send the original `follow_button` call to the fragment. Phase 2 therefore ignores per-call `follow:`, `following:`, and `root:` on the anonymous shell. Invalid per-call values still raise. The placeholder and the hydrated button both use `config.viewer_fragment_appearance`. Leave that unset and they use `config.button`. The fragment finds the follow root the same way `follow_button(recording)` does when `root:` is omitted: `config.current_root`. Press centers and other hosts that need a ghost button, or a follow workspace other than the viewer's current root, set those config values.
+
+```ruby
+RecordingStudioFollowable.configure do |config|
+  config.viewer_fragment_appearance = {
+    follow: { style: :ghost },
+    following: { style: :ghost }
+  }
+end
+```
 
 ## Button look
 

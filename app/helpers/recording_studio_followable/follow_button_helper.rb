@@ -59,7 +59,7 @@ module RecordingStudioFollowable
     def render_follow_button_for(recording, root:, actor:, follow:, following:, viewer_fragment:) # rubocop:disable Metrics/ParameterLists
       target = RecordingStudioFollowable::RecordingIdentity.recording_for(recording)
       if anonymous_follow_shell?(viewer_fragment)
-        return render_anonymous_follow_shell(target, root:, follow:, following:)
+        return render_anonymous_follow_shell(target, follow: follow, following: following)
       end
 
       follow_root = resolve_follow_button_root(root)

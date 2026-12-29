@@ -46,6 +46,9 @@ RecordingStudioFollowable.configure do |config|
   # config.empty_state_icon = false
   # Optional Follow and Following look. Defaults are style :default and style :secondary.
   # config.button = { follow: { style: :primary } }
+  # Phase 2 published pages ignore per-call follow_button look and root.
+  # Set this for the anonymous placeholder and the hydrated button. Unset uses config.button.
+  # config.viewer_fragment_appearance = { follow: { style: :ghost }, following: { style: :ghost } }
   # Audience action Accessible uses to decide a signed-out visitor can see the target.
   # Mark a public page with audience :public for this action. Default is below.
   # config.visibility_action = :"recording_studio_followable.see"

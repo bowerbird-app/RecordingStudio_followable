@@ -6,7 +6,11 @@ No Followable migration. Bump to `0.20.0`.
 
 Followable still does not depend on Recording Studio Publishable. When the host loads Publishable `~> 1.17` and turns on `edge_cache_signed_in_shell`, `follow_button` on that anonymous shell wraps `publishable_hydrate_slot("followable_button")`. The cached HTML shows a signed-out Follow placeholder. It does not include Following or Unfollow for the signed-in viewer.
 
-Followable registers the `followable_button` fragment. Publishable 1.17 hydrates with `GET /publishable_viewer/:uuid` and does not send slot `data-*` attributes to the provider. The anonymous shell therefore stores the validated `follow:` / `following:` options and any explicit `root:` for that recording, and writes the allowlisted appearance values onto the slot wrapper. The follow root id stays in that stored call, not in the cached HTML. The fragment reads that stored call, not request params. A signed-in actor who should see no button gets `""`, so the signed-out placeholder is replaced. The fragment returns `nil` only when the actor or recording is blank. Hosts that leave the anonymous shell off keep the previous `follow_button` HTML.
+Followable registers the `followable_button` fragment. Publishable 1.17 hydrates with `GET /publishable_viewer/:uuid` and does not send the original helper call to the provider. On the anonymous shell, `follow_button` ignores per-call `follow:`, `following:`, and `root:`. Invalid per-call values still raise `ArgumentError`. The placeholder and the hydrated button both use `config.viewer_fragment_appearance`, parsed through the same button rules as `config.button`. Leave that unset and they use `config.button`. Unknown keys or styles raise when the config is set.
+
+The fragment finds the follow root the same way `follow_button(recording)` does when `root:` is omitted: `config.current_root`. Press centers, and any host whose published page follows from a workspace other than the viewer's current root, set `config.current_root` so the hydration request can resolve that workspace. Hosts and press gems that want a ghost button on Phase 2 set `config.viewer_fragment_appearance`.
+
+A signed-in actor who should see no button gets `""`, so the signed-out placeholder is replaced. The fragment returns `nil` only when the actor or recording is blank. Hosts that leave the anonymous shell off keep the previous `follow_button` HTML.
 
 Publishable 1.17 requires Recording Studio Cache `~> 0.9`. Development Gemfiles pin Cache `v0.9.0`.
 

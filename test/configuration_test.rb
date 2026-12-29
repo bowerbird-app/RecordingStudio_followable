@@ -131,6 +131,51 @@ class ConfigurationTest < Minitest::Test
     assert_equal({}, @configuration.button)
   end
 
+  def test_viewer_fragment_appearance_defaults_to_an_empty_override
+    assert_equal({}, @configuration.viewer_fragment_appearance)
+    assert_equal({}, @configuration.viewer_fragment_button)
+  end
+
+  def test_viewer_fragment_appearance_stores_a_parsed_override
+    @configuration.viewer_fragment_appearance = {
+      follow: { style: :ghost },
+      following: { style: :ghost }
+    }
+
+    assert_equal(
+      { follow: { style: :ghost }, following: { style: :ghost } },
+      @configuration.viewer_fragment_appearance
+    )
+    assert_equal @configuration.viewer_fragment_appearance, @configuration.viewer_fragment_button
+  end
+
+  def test_viewer_fragment_button_falls_back_to_button
+    @configuration.button = { follow: { style: :primary } }
+
+    assert_equal({ follow: { style: :primary } }, @configuration.viewer_fragment_button)
+  end
+
+  def test_viewer_fragment_appearance_rejects_an_unknown_style
+    error = assert_raises(ArgumentError) do
+      @configuration.viewer_fragment_appearance = { follow: { style: :nope } }
+    end
+
+    assert_includes error.message, "style"
+  end
+
+  def test_merge_updates_viewer_fragment_appearance
+    @configuration.merge!(viewer_fragment_appearance: { following: { icon: "check-circle" } })
+
+    assert_equal({ following: { icon: "check-circle" } }, @configuration.viewer_fragment_appearance)
+  end
+
+  def test_viewer_fragment_appearance_nil_clears_overrides
+    @configuration.viewer_fragment_appearance = { follow: { style: :ghost } }
+    @configuration.viewer_fragment_appearance = nil
+
+    assert_equal({}, @configuration.viewer_fragment_appearance)
+  end
+
   def test_empty_state_title_and_description_accept_a_host_override
     @configuration.empty_state_title = "  You haven't followed any press centers yet.  "
     @configuration.empty_state_description = "  Open a press center and hit Follow.  "

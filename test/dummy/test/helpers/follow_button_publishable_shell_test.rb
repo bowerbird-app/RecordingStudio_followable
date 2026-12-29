@@ -34,7 +34,7 @@ class FollowButtonPublishableShellTest < ActionView::TestCase
     Current.actor = nil
     request.env.delete(RecordingStudioPublishable::AnonymousShell::ENV_KEY)
     RecordingStudioFollowable.configuration.button = nil
-    RecordingStudioFollowable::PublishableShell.clear_calls!
+    RecordingStudioFollowable.configuration.viewer_fragment_appearance = nil
     @view_root = nil
   end
 
@@ -98,9 +98,9 @@ class FollowButtonPublishableShellTest < ActionView::TestCase
       actor: @admin
     )
 
-    assert_includes html, "Follow"
+    assert_includes html, ">Follow<"
     refute_includes html, "Unfollow"
-    refute_includes html, "Following"
+    refute_includes html, ">Following<"
   end
 
   test "viewer fragment returns nothing when the actor cannot see the recording" do
@@ -143,19 +143,25 @@ class FollowButtonPublishableShellTest < ActionView::TestCase
     )
   end
 
-  test "ghost follow style survives hydration" do
+  test "configured ghost style survives hydration" do
+    RecordingStudioFollowable.configuration.viewer_fragment_appearance = {
+      follow: { style: :ghost },
+      following: { style: :ghost }
+    }
     mark_anonymous_shell!
     html = follow_button(
       @page_recording,
       root: @client,
       actor: @admin,
-      follow: { style: :ghost },
-      following: { style: :ghost }
+      follow: { style: :primary },
+      following: { style: :primary }
     )
 
-    assert_includes html, %(data-followable-follow-style="ghost")
-    assert_includes html, %(data-followable-following-style="ghost")
+    assert_includes html, %(data-publishable-hydrate-slot="followable_button")
     assert_includes html, %(data-fp-style="ghost")
+    refute_includes html, %(data-fp-style="primary")
+    refute_includes html, "data-followable-follow-style"
+    refute_includes html, "data-followable-following-style"
 
     fragment = RecordingStudioFollowable::PublishableShell.render_fragment(
       controller: self,
@@ -165,13 +171,14 @@ class FollowButtonPublishableShellTest < ActionView::TestCase
 
     assert_includes fragment, "Follow"
     assert_includes fragment, 'data-fp-style="ghost"'
+    refute_includes fragment, 'data-fp-style="primary"'
     refute_includes fragment, "data-publishable-hydrate-slot"
   end
 
-  test "hydration keeps the explicit follow root from the shell call" do
+  test "viewer fragment uses the current root when the shell omitted an explicit root" do
     mark_anonymous_shell!
-    follow_button(@page_recording, root: @client, actor: @admin)
-    @view_root = @studio
+    follow_button(@page_recording, root: @studio, actor: @admin)
+    @view_root = @client
 
     fragment = RecordingStudioFollowable::PublishableShell.render_fragment(
       controller: self,
@@ -189,6 +196,14 @@ class FollowButtonPublishableShellTest < ActionView::TestCase
     assert_raises(ArgumentError) do
       follow_button(@page_recording, root: @client, actor: @admin, follow: { style: :nope })
     end
+  end
+
+  test "viewer fragment appearance rejects an unknown style" do
+    error = assert_raises(ArgumentError) do
+      RecordingStudioFollowable.configuration.viewer_fragment_appearance = { follow: { style: :nope } }
+    end
+
+    assert_includes error.message, "style"
   end
 
   test "viewer fragment renders from a controller view context" do
