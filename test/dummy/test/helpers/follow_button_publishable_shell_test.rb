@@ -71,8 +71,15 @@ class FollowButtonPublishableShellTest < ActionView::TestCase
     assert_includes html, %(data-publishable-hydrate-slot="followable_button")
     assert_includes html, "Follow"
     assert_includes html, "follow_sign_in"
+    assert_includes html, "data-modal-id="
+    assert_includes html, "follow-sign-in-#{@page_recording.id}"
+    assert_includes html, 'name="email"'
+    assert_includes html, 'name="return_to"'
+    assert_includes html, "intent="
     refute_includes html, "Following"
+    refute_includes html, 'target="_blank"'
     refute_includes html, "authenticity_token"
+    refute_includes html, "nonce="
     refute_includes html, @admin.id.to_s
     refute_includes html, @client.id.to_s
   end
@@ -158,8 +165,9 @@ class FollowButtonPublishableShellTest < ActionView::TestCase
     )
 
     assert_includes html, %(data-publishable-hydrate-slot="followable_button")
-    assert_includes html, %(data-fp-style="ghost")
-    refute_includes html, %(data-fp-style="primary")
+    assert_includes html, %(data-modal-id="follow-sign-in-#{@page_recording.id}")
+    assert_match(/data-modal-id="follow-sign-in-#{@page_recording.id}"[^>]*data-fp-style="ghost"/, html)
+    refute_match(/data-modal-id="follow-sign-in-#{@page_recording.id}"[^>]*data-fp-style="primary"/, html)
     refute_includes html, "data-followable-follow-style"
     refute_includes html, "data-followable-following-style"
 
@@ -173,6 +181,51 @@ class FollowButtonPublishableShellTest < ActionView::TestCase
     assert_includes fragment, 'data-fp-style="ghost"'
     refute_includes fragment, 'data-fp-style="primary"'
     refute_includes fragment, "data-publishable-hydrate-slot"
+  end
+
+  test "viewer fragment uses the recording parent when the signed-in actor has no current root" do
+    @view_root = false
+
+    fragment = RecordingStudioFollowable::PublishableShell.render_fragment(
+      controller: self,
+      recording: @page_recording,
+      actor: @admin
+    )
+
+    parent_root = RecordingStudioFollowable::RecordingIdentity.follow_root_for(@page_recording.parent_recording)
+    assert_includes fragment, "follow-button-#{@page_recording.id}-#{parent_root.id}"
+    assert_includes fragment, ">Follow<"
+    refute_includes fragment, "follow-button-#{@page_recording.id}-#{@client.id}"
+  end
+
+  test "anonymous shell warns in test when per-call look or root is ignored" do
+    mark_anonymous_shell!
+    log = StringIO.new
+    previous = Rails.logger
+    Rails.logger = ActiveSupport::Logger.new(log)
+
+    follow_button(@page_recording, root: @client, actor: @admin, follow: { style: :primary })
+
+    assert_includes log.string, "ignored per-call follow:"
+  ensure
+    Rails.logger = previous
+  end
+
+  test "anonymous shell stays quiet outside development and test when per-call look or root is ignored" do
+    mark_anonymous_shell!
+    log = StringIO.new
+    previous = Rails.logger
+    Rails.logger = ActiveSupport::Logger.new(log)
+
+    previous_env = Rails.env
+    Rails.env = "production"
+    follow_button(@page_recording, root: @client, actor: @admin, follow: { style: :primary })
+    Rails.env = previous_env
+
+    refute_includes log.string, "ignored per-call follow:"
+  ensure
+    Rails.env = previous_env if previous_env
+    Rails.logger = previous
   end
 
   test "viewer fragment uses the current root when the shell omitted an explicit root" do
@@ -244,6 +297,8 @@ class FollowButtonPublishableShellTest < ActionView::TestCase
   end
 
   def current_root_recording
+    return if @view_root == false
+
     @view_root || @client
   end
 end

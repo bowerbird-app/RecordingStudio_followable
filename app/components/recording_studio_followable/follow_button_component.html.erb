@@ -43,7 +43,7 @@
       size: :md
     ) do |modal| %>
       <% modal.body do %>
-        <%= render "recording_studio_followable/follow_sign_ins/email_form", return_to: sign_in_url %>
+        <%= render "recording_studio_followable/follow_sign_ins/email_form", return_to: sign_in_url, shell: shell? %>
       <% end %>
     <% end %>
   <% else %>

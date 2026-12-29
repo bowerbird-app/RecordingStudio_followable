@@ -14,7 +14,8 @@ module RecordingStudioFollowable
       unfollow_url:,
       appearance:,
       sign_in_url: nil,
-      embedded: false
+      embedded: false,
+      shell: false
     )
       @target = target
       @root = root
@@ -24,6 +25,7 @@ module RecordingStudioFollowable
       @appearance = appearance
       @sign_in_url = sign_in_url
       @embedded = embedded
+      @shell = shell
     end
 
     def frame_id
@@ -32,7 +34,8 @@ module RecordingStudioFollowable
 
     private
 
-    attr_reader :target, :root, :following, :follow_url, :unfollow_url, :appearance, :sign_in_url, :embedded
+    attr_reader :target, :root, :following, :follow_url, :unfollow_url, :appearance, :sign_in_url, :embedded,
+                :shell
 
     def following?
       following
@@ -44,6 +47,10 @@ module RecordingStudioFollowable
 
     def embedded?
       embedded
+    end
+
+    def shell?
+      shell
     end
 
     def request_url

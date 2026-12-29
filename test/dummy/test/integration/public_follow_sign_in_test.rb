@@ -92,6 +92,23 @@ class PublicFollowSignInTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "data-modal-id="
     assert_includes response.body, 'name="email"'
     assert_includes response.body, "follow_sign_in"
+    assert_includes response.body, "authenticity_token"
+  end
+
+  test "the follow sign-in page supplies a CSRF token for the cached shell modal" do
+    get public_sample_path
+    return_to = return_to_from(response.body)
+    previous = ActionController::Base.allow_forgery_protection
+    ActionController::Base.allow_forgery_protection = true
+
+    get return_to
+
+    assert_response :success
+    assert_select 'meta[name="csrf-token"]'
+    assert_select 'meta[name="csrf-param"]'
+    assert_select 'input[name="authenticity_token"]'
+  ensure
+    ActionController::Base.allow_forgery_protection = previous
   end
 
   test "an embedded public page opens sign-in in a new tab" do

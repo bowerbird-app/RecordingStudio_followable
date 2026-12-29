@@ -55,11 +55,20 @@ module RecordingStudioFollowable
       appearance = fragment_appearance
       view.follow_button(
         recording,
+        root: fragment_root(view, recording),
         actor: actor,
         follow: face_settings(appearance.follow),
         following: face_settings(appearance.following),
         viewer_fragment: true
       )
+    end
+
+    def fragment_root(view, recording)
+      current = RecordingStudioFollowable.configuration.resolve_current_root(view)
+      return current if current.present?
+
+      target = RecordingIdentity.recording_for(recording)
+      target.parent_recording if target.respond_to?(:parent_recording)
     end
 
     def fragment_appearance
