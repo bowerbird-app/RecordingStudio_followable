@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-30
+
+### Changed
+- Development and test Gemfiles pin Recording Studio Cache `~> 0.10` at tag `v0.10.0` and Publishable `~> 1.18` at tag `v1.18.0`.
+
+### Upgrade notes
+- No Followable migration. No runtime change. Bump to `0.21.0`.
+- Development and test require Cache 0.10 and Publishable 1.18. The gemspec still does not depend on Cache or Publishable.
+
 ## [0.20.0] - 2026-12-29
 
 ### Added

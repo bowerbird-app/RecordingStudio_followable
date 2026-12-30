@@ -1,5 +1,11 @@
 # Development notes
 
+## Host upgrade to 0.21.0
+
+No Followable migration. No runtime change. Bump to `0.21.0`.
+
+Development and test Gemfiles pin Recording Studio Cache `~> 0.10` at tag `v0.10.0` and Publishable `~> 1.18` at tag `v1.18.0`. Followable still does not depend on Cache or Publishable.
+
 ## Host upgrade to 0.20.0
 
 No Followable migration. Bump to `0.20.0`.
