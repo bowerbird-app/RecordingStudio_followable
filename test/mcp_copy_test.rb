@@ -206,7 +206,9 @@ class McpCopyTest < Minitest::Test
       title: "Owned",
       description: "Press Centers copy",
       input: {},
-      output: nil
+      output: nil,
+      destructive: false,
+      open_world: true
     )
   end
 
@@ -237,7 +239,9 @@ class McpCopyTest < Minitest::Test
         title: registration.fetch(:title).to_s,
         description: registration.fetch(:description).to_s,
         input: registration.fetch(:input, {}),
-        output: registration[:output]
+        output: registration[:output],
+        destructive: registration[:destructive],
+        open_world: registration[:open_world]
       )
     end
   end

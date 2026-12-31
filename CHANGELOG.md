@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-31
+
+### Changed
+- Development and test Gemfiles pin FlatPack `~> 0.5` at tag `v0.5.42`, Recording Studio `~> 7.12` at tag `v7.17.0`, Accessible `~> 0.58` at tag `v0.71.0`, Admin `~> 2.20` at tag `v2.35.0`, API `~> 1.31` at tag `v1.34.0`, Attachable `~> 0.34` at tag `v0.50.0`, Cache `~> 0.10` at tag `v0.11.0`, Icons `~> 0.5` at tag `v0.6.0`, Logs `~> 0.9` at tag `v0.10.0`, MCP `~> 0.58` at tag `v0.58.0`, Metrics `~> 0.10` at tag `v0.12.0`, Moveable `~> 6.1` at tag `v6.2.0`, Notifications `~> 0.25` at tag `v0.33.0`, OAuth `~> 0.30` at tag `v0.30.0`, Orderable `~> 0.13` at tag `v0.13.0`, Publishable `~> 1.18` at tag `v1.19.0`, Site Settings `~> 0.7` at tag `v0.7.1`, and Trashable `~> 1.3` at tag `v1.4.0`. The dummy also pins Root Switchable `~> 0.17` at tag `v0.23.0` and Users `~> 0.41` at tag `v0.59.0`. These pins are development and test dependencies. Gemspec floors stay the same, so runtime dependency ranges do not change.
+- Security: lockfile-only dependency updates (root and dummy: `debug` 1.11.1 → 1.13.3 for GHSA-7r39-x8rp-x2hf and GHSA-wg5r-4h8f-3w25; `puma` stays 8.2.1).
+
+### Upgrade notes
+- No Followable migration. No runtime change. Bump to `0.22.0`.
+- Development and test require the git tags above. Followable still does not depend on Cache, Publishable, Admin, MCP, OAuth, Orderable, or the other dummy-only gems.
+
 ## [0.21.0] - 2026-12-30
 
 ### Changed

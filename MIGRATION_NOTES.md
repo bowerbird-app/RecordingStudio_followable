@@ -1,5 +1,11 @@
 # Development notes
 
+## Host upgrade to 0.22.0
+
+No Followable migration. No runtime change. Bump to `0.22.0`.
+
+Development and test Gemfiles pin the current Recording Studio git tags, including FlatPack `v0.5.42`, Recording Studio `v7.17.0`, Admin `v2.35.0`, MCP `v0.58.0`, Users `v0.59.0`, and Orderable `v0.13.0`. Followable gemspec floors stay the same.
+
 ## Host upgrade to 0.21.0
 
 No Followable migration. No runtime change. Bump to `0.21.0`.

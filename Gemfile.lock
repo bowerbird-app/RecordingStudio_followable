@@ -1,36 +1,36 @@
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio.git
-  revision: 92b7a1d0dbc4039158c156ea9dba8ff7c73f6625
-  tag: v7.12.0
+  revision: e46562bd27a417ef0d067a197c9a6fd4120513fd
+  tag: v7.17.0
   specs:
-    recording_studio (7.12.0)
-      flat_pack (>= 0.1.315)
+    recording_studio (7.17.0)
+      flat_pack (>= 0.5.19)
       rails (>= 8.1.4.1)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_MCP.git
-  revision: 4452e2b785c04ece8f6dba60e6a646e6292275e9
-  tag: v0.45.2
+  revision: 9ac2f8a91726dcdbd9883ee1cd5b10a2c494a899
+  tag: v0.58.0
   specs:
-    recording_studio_mcp (0.45.2)
+    recording_studio_mcp (0.58.0)
       rails (~> 8.1.0)
       recording_studio (>= 7.0, < 8.0)
       recording_studio_admin (>= 2.19.0, < 3.0)
-      recording_studio_api (>= 1.21.3, < 2.0)
+      recording_studio_api (>= 1.29.0, < 2.0)
       recording_studio_logs (>= 0.8.0, < 1.0)
       recording_studio_metrics (>= 0.9.0, < 1.0)
       recording_studio_oauth (>= 0.22.0, < 1.0)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_Oauth.git
-  revision: f419d92431db0ee65681855628bc195da236d3c3
-  tag: v0.25.1
+  revision: 621b64859c69525d14f3edb4b89fcd2042ae8a8c
+  tag: v0.30.0
   specs:
-    recording_studio_oauth (0.25.1)
+    recording_studio_oauth (0.30.0)
       flat_pack (>= 0.1.376, < 2.0)
       rails (~> 8.1.0)
       recording_studio (>= 7.1.0, < 8.0)
-      recording_studio_accessible (>= 0.44.0, < 2.0)
+      recording_studio_accessible (>= 0.61.1, < 2.0)
       recording_studio_admin (>= 2.16.0, < 3.0)
       recording_studio_api (>= 1.0.0, < 2.0)
       recording_studio_cache (>= 0.6.0, < 2.0)
@@ -41,33 +41,34 @@ GIT
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_accessible.git
-  revision: b2a053a680c827e28dae377ccf8982c5872571f5
-  tag: v0.58.0
+  revision: d7bae5191a9bcf51a7a2f282d182ea41d34a5c9a
+  tag: v0.71.0
   specs:
-    recording_studio_accessible (0.58.0)
+    recording_studio_accessible (0.71.0)
       rails (~> 8.1.0)
       recording_studio (>= 7.7.0, < 8.0)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_admin.git
-  revision: 060c1f40714d76e78aef0251cae3e5056cf0a663
-  tag: v2.20.0
+  revision: 1b3d7a6f71c043a641b6ef65b07f74ae1def58a7
+  tag: v2.35.0
   specs:
-    recording_studio_admin (2.20.0)
-      flat_pack (>= 0.1.341)
+    recording_studio_admin (2.35.0)
+      flat_pack (>= 0.5.10)
       rails (~> 8.1.0)
       recording_studio (>= 7.0.0, < 8.0)
       recording_studio_accessible (>= 0.43.1, < 2.0)
       recording_studio_logs (>= 0.4.1, < 2.0)
+      recording_studio_orderable (>= 0.12.4, < 1.0)
       recording_studio_trashable (>= 0.16.1, < 2.0)
       view_component (>= 4.14, < 5)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_api.git
-  revision: a5889ad3fad6d5b7f342d0506e198381051a6980
-  tag: v1.31.0
+  revision: 7dae1d88c7cef9dd8035c1e2eec6d9fbd907d31b
+  tag: v1.34.0
   specs:
-    recording_studio_api (1.31.0)
+    recording_studio_api (1.34.0)
       flat_pack (>= 0.1.356, < 2.0)
       rails (~> 8.1.0)
       recording_studio (>= 7.7.0, < 8.0)
@@ -81,11 +82,11 @@ GIT
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_attachable.git
-  revision: 0286a1af890dbcbbf957c6342427b31abceb3d85
-  tag: v0.34.0
+  revision: 37413a294918fa4ea3e665a10dbc3bbd71e281e4
+  tag: v0.50.0
   specs:
-    recording_studio_attachable (0.34.0)
-      flat_pack (>= 0.1.376)
+    recording_studio_attachable (0.50.0)
+      flat_pack (>= 0.2.22)
       rails (~> 8.1.0)
       recording_studio (>= 7.0, < 8.0)
       recording_studio_api (>= 1.1.0, < 2.0)
@@ -93,47 +94,47 @@ GIT
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_cache.git
-  revision: dc2968dedfa0c45172771a31422fa61e9f852cca
-  tag: v0.10.0
+  revision: b5d176f38105865f90033e4156775355bf8a6f3c
+  tag: v0.11.0
   specs:
-    recording_studio_cache (0.10.0)
+    recording_studio_cache (0.11.0)
       rails (>= 8.1.0)
       recording_studio (>= 7.0, < 8.0)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_icons.git
-  revision: 5086c753ea514317ca88e57f9bb915eece6012c6
-  tag: v0.5.0
+  revision: 4ce9bb549ca20d1b78b3d7ff0ebde599469d76fa
+  tag: v0.6.0
   specs:
-    recording_studio_icons (0.5.0)
+    recording_studio_icons (0.6.0)
       rails (>= 8.1.0)
       recording_studio (>= 7.0, < 8.0)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_logs.git
-  revision: bd39e2691f888af2d9a317553cd892a1b92428d1
-  tag: v0.9.0
+  revision: 9720f3e0d349fc40329799315b4b187107b15960
+  tag: v0.10.0
   specs:
-    recording_studio_logs (0.9.0)
+    recording_studio_logs (0.10.0)
       rails (~> 8.1.0)
       recording_studio (>= 7.0, < 8.0)
       recording_studio_metrics (>= 0.9.0, < 1.0)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_metrics.git
-  revision: 782080ddda956dbe8b7c3f999a40bd74e37aabb3
-  tag: v0.10.0
+  revision: 9ccf4d8acacece8a5da5026b82f2043a5db2c69b
+  tag: v0.12.0
   specs:
-    recording_studio_metrics (0.10.0)
+    recording_studio_metrics (0.12.0)
       rails (~> 8.1.0)
       recording_studio (>= 7.0, < 8.0)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_moveable.git
-  revision: 5e92b23e0b107d394a3926c2d4c03631b5c521a7
-  tag: v6.1.0
+  revision: 77144852c66eb01b18cf0e13d5648be0f804be15
+  tag: v6.2.0
   specs:
-    recording_studio_moveable (6.1.0)
+    recording_studio_moveable (6.2.0)
       flat_pack (>= 0.1.331)
       rails (>= 8.1.0, < 9.0)
       recording_studio (>= 7.0, < 8.0)
@@ -143,11 +144,11 @@ GIT
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_notifications.git
-  revision: be1bf1a4b6e2929b3ba8133004b2e5eef5bb926d
-  tag: v0.25.0
+  revision: e97d0e027fb538525cd626150e16b4f84b31a742
+  tag: v0.33.0
   specs:
-    recording_studio_notifications (0.25.0)
-      flat_pack (>= 0.1.353)
+    recording_studio_notifications (0.33.0)
+      flat_pack (>= 0.2.33)
       rails (~> 8.1.0)
       recording_studio (>= 7.1, < 8.0)
       recording_studio_accessible (>= 0.44.0, < 1.0)
@@ -156,37 +157,48 @@ GIT
       view_component (>= 4.14, < 5)
 
 GIT
-  remote: https://github.com/bowerbird-app/RecordingStudio_publishable.git
-  revision: 3e23652416220d737eac20e2dcc9c47d36efee47
-  tag: v1.18.0
+  remote: https://github.com/bowerbird-app/RecordingStudio_orderable.git
+  revision: 0db60638141e7c53006777c43614910e0e822af7
+  tag: v0.13.0
   specs:
-    recording_studio_publishable (1.18.0)
+    recording_studio_orderable (0.13.0)
+      flat_pack (>= 0.1.315)
+      rails (~> 8.1.0)
+      recording_studio (>= 7.0, < 8.0)
+      recording_studio_accessible (>= 0.44.0, < 1.0)
+
+GIT
+  remote: https://github.com/bowerbird-app/RecordingStudio_publishable.git
+  revision: 83fa4ac58bf315daaab24c22a86cfe694cbcb786
+  tag: v1.19.0
+  specs:
+    recording_studio_publishable (1.19.0)
       flat_pack (>= 0.2.27)
       rails (~> 8.1.0)
       recording_studio (>= 7.8, < 8.0)
       recording_studio_api (>= 1.1, < 2.0)
-      recording_studio_cache (~> 0.10)
+      recording_studio_cache (~> 0.11)
       view_component (>= 4.14, < 5)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_site_settings.git
-  revision: e967d9d73208638ad9369e830d925fc5fc8d1d1b
-  tag: v0.6.0
+  revision: 9e84a3eb633a89f6768653cc5239508f82a725bc
+  tag: v0.7.1
   specs:
-    recording_studio_site_settings (0.6.0)
+    recording_studio_site_settings (0.7.1)
       flat_pack (>= 0.1.144)
       rails (~> 8.1.0)
       recording_studio (>= 7.0, < 8.0)
       recording_studio_accessible (>= 0.44.0, < 1.0)
       recording_studio_admin (>= 2.16.0, < 3.0)
-      recording_studio_attachable (>= 0.28.0, < 1.0)
+      recording_studio_attachable (>= 0.42.2, < 1.0)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_trashable.git
-  revision: 1d2b76db12720890769f3eca2885a45b54afd27b
-  tag: v1.3.0
+  revision: 23e1f99f309d85203d1affa9e311cddb3957e6b5
+  tag: v1.4.0
   specs:
-    recording_studio_trashable (1.3.0)
+    recording_studio_trashable (1.4.0)
       flat_pack (>= 0.1.315)
       rails (~> 8.1.0)
       recording_studio (>= 7.0, < 8.0)
@@ -194,10 +206,10 @@ GIT
 
 GIT
   remote: https://github.com/bowerbird-app/flatpack.git
-  revision: 76d1df637603147ff9467b98d30e2245a9466dec
-  tag: v0.5.23
+  revision: b833cd0c693bc3cdf9797195d9e46c81643a1d8c
+  tag: v0.5.42
   specs:
-    flat_pack (0.5.23)
+    flat_pack (0.5.42)
       pagy (~> 9.0)
       rails (>= 7.1, < 9)
       tailwind_merge (>= 1.5.2, < 2)
@@ -206,7 +218,7 @@ GIT
 PATH
   remote: .
   specs:
-    recording_studio_followable (0.21.0)
+    recording_studio_followable (0.22.0)
       rails (~> 8.1.0)
       recording_studio (>= 7.12.0, < 8.0)
       recording_studio_accessible (>= 0.44.0, < 2.0)
@@ -299,8 +311,8 @@ GEM
     connection_pool (3.0.3)
     crass (1.0.10)
     date (3.7.1)
-    debug (1.11.1)
-      irb (~> 1.10)
+    debug (1.13.3)
+      irb (~> 1.17)
       reline (>= 0.3.8)
     devise (5.0.4)
       bcrypt (~> 3.0)
@@ -518,13 +530,14 @@ DEPENDENCIES
   recording_studio_followable!
   recording_studio_icons (~> 0.5)!
   recording_studio_logs (~> 0.9)!
-  recording_studio_mcp (~> 0.45.2)!
+  recording_studio_mcp (~> 0.58)!
   recording_studio_metrics (~> 0.10)!
   recording_studio_moveable (~> 6.1)!
   recording_studio_notifications (~> 0.25)!
-  recording_studio_oauth!
+  recording_studio_oauth (~> 0.30)!
+  recording_studio_orderable (~> 0.13)!
   recording_studio_publishable (~> 1.18)!
-  recording_studio_site_settings!
+  recording_studio_site_settings (~> 0.7)!
   recording_studio_trashable (~> 1.3)!
   redis (~> 5.3)
   rubocop
@@ -555,12 +568,12 @@ CHECKSUMS
   connection_pool (3.0.3) sha256=e0f8ee3ee0039396753e06e8a2dde0ef028e40f7df29e97f57da7577c489cb5e
   crass (1.0.10) sha256=2265b74cc2ed5ebce23a0253fc51041ed37049bd48ad9669d330fd1b036306f1
   date (3.7.1) sha256=43ee12d968755d823e88b146f226e4d82895988d213aeb3bba7b2583b5e9ded7
-  debug (1.11.1) sha256=2e0b0ac6119f2207a6f8ac7d4a73ca8eb4e440f64da0a3136c30343146e952b6
+  debug (1.13.3) sha256=21dacdbe35bcfca030f47f3c6c1888f20524e5afbf4195911f295e6e4eb218dd
   devise (5.0.4) sha256=d605f2b85854e74e56ee789e2d398702bc2d06e6bcd894717a670a3199c74cc1
   drb (2.3.0) sha256=f9565086a6f73af41499c3ccc051dc5211a8e085816eaae61802105cb42e6118
   erb (6.1.0) sha256=23b3069b7da84f36519eb4a18f40bb8e79b98efa9afacdaaf19e39eff350037b
   erubi (1.13.1) sha256=a082103b0885dbc5ecf1172fede897f9ebdb745a4b97a5e8dc63953db1ee4ad9
-  flat_pack (0.5.23)
+  flat_pack (0.5.42)
   globalid (1.5.0) sha256=2b38ddb12f0765feba4a38b71032d8917ee341aaec0931f5d362eb5b192de4a3
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
   io-console (0.9.6) sha256=1df4aee1622ab6666cd0a5ae5ad9ccc77bddd32d6c3a325fa452011ef1e4b9c1
@@ -609,23 +622,24 @@ CHECKSUMS
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
   rbs (4.3.0) sha256=b8d2b93b10b13599251ffc47545773b10856ca42be83b1339c743e28ed4c9ee0
   rdoc (8.2.0) sha256=c5dd59a5bec8d5eb2fda9e1de9fa9613576039ee42eaf73d209e2fb6cc67d70c
-  recording_studio (7.12.0)
-  recording_studio_accessible (0.58.0)
-  recording_studio_admin (2.20.0)
-  recording_studio_api (1.31.0)
-  recording_studio_attachable (0.34.0)
-  recording_studio_cache (0.10.0)
-  recording_studio_followable (0.21.0)
-  recording_studio_icons (0.5.0)
-  recording_studio_logs (0.9.0)
-  recording_studio_mcp (0.45.2)
-  recording_studio_metrics (0.10.0)
-  recording_studio_moveable (6.1.0)
-  recording_studio_notifications (0.25.0)
-  recording_studio_oauth (0.25.1)
-  recording_studio_publishable (1.18.0)
-  recording_studio_site_settings (0.6.0)
-  recording_studio_trashable (1.3.0)
+  recording_studio (7.17.0)
+  recording_studio_accessible (0.71.0)
+  recording_studio_admin (2.35.0)
+  recording_studio_api (1.34.0)
+  recording_studio_attachable (0.50.0)
+  recording_studio_cache (0.11.0)
+  recording_studio_followable (0.22.0)
+  recording_studio_icons (0.6.0)
+  recording_studio_logs (0.10.0)
+  recording_studio_mcp (0.58.0)
+  recording_studio_metrics (0.12.0)
+  recording_studio_moveable (6.2.0)
+  recording_studio_notifications (0.33.0)
+  recording_studio_oauth (0.30.0)
+  recording_studio_orderable (0.13.0)
+  recording_studio_publishable (1.19.0)
+  recording_studio_site_settings (0.7.1)
+  recording_studio_trashable (1.4.0)
   redis (5.4.1) sha256=b5e675b57ad22b15c9bcc765d5ac26f60b675408af916d31527af9bd5a81faae
   redis-client (0.31.0) sha256=6820cb2a21e6795a823141f50fd25e655de2b8dc8ff833b43509a27b0263fd75
   regexp_parser (2.13.1) sha256=5aedb6b7c35688f51e86eef17a15374dfd287c83f4ca644b2c5f3ec50a33b44b

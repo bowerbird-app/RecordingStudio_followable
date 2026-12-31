@@ -10,6 +10,7 @@ class FollowButtonHelperTest < ActionView::TestCase
       user.password = "Password"
       user.password_confirmation = "Password"
     end
+    @admin.confirm_for_password_sign_in!
     Current.actor = @admin
     @view_actor = @admin
     load Rails.root.join("db/seeds.rb")

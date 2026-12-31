@@ -85,7 +85,7 @@ The hub shows follows added in the last 7 days, a daily chart for the last 30 da
 
 ## Named MCP tools
 
-Recording Studio MCP is optional. This gem does not depend on it. When the host loads MCP `~> 0.45.2` (0.45.x, below 0.46), `Api.register!` registers tools only for types that include Followable. The suffix is that type's public snake_case name from its API registration, the same name `RecordingStudioMcp::ToolName` builds.
+Recording Studio MCP is optional. This gem does not depend on it. When the host loads MCP `~> 0.58`, `Api.register!` registers tools only for types that include Followable. The suffix is that type's public snake_case name from its API registration, the same name `RecordingStudioMcp::ToolName` builds.
 
 | Tool | Action | Run it on |
 | --- | --- | --- |
@@ -323,8 +323,8 @@ bin/rails db:migrate
 ```ruby
 RecordingStudioUser.configure do |config|
   config.otp_enabled = true
-  config.otp_registration_channels = %i[email]
-  config.otp_login_channels = %i[email]
+  config.otp_login_enabled = true
+  config.otp_registration_enabled = true
 end
 
 RecordingStudioNotifications.channels.register(:email, email_adapter)
@@ -408,4 +408,4 @@ Alice (`alice@example.com`), Bob, and Charlie share Client Workspace. Getting St
 
 ## Version
 
-The gem version is `0.21.0`.
+The gem version is `0.22.0`.

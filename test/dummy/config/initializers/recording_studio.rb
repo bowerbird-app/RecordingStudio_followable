@@ -15,7 +15,8 @@ RecordingStudio.configure do |config|
     "RecordingStudioUser::Profile",
     "RecordingStudioAttachable::Attachment",
     "RecordingStudioSiteSettings::SiteSetting",
-    "RecordingStudioPublishable::Publishable"
+    "RecordingStudioPublishable::Publishable",
+    "AdminHomeWidget"
   ]
 
   config.require_recordable_declarations = true

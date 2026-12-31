@@ -15,6 +15,7 @@ class NewFollowerNotificationGateTest < ActionDispatch::IntegrationTest
       user.password = "Password"
       user.password_confirmation = "Password"
     end
+    @alice.confirm_for_password_sign_in!
     sign_in @admin
     Current.actor = @admin
     load Rails.root.join("db/seeds.rb")

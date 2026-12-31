@@ -160,10 +160,12 @@ class NewFollowerNotificationServiceTest < ActiveSupport::TestCase
   end
 
   def users(email)
-    User.find_or_create_by!(email: email) do |user|
-      user.password = "Password"
-      user.password_confirmation = "Password"
+    user = User.find_or_create_by!(email: email) do |record|
+      record.password = "Password"
+      record.password_confirmation = "Password"
     end
+    user.confirm_for_password_sign_in!
+    user
   end
 
   def bootstrap(recording, actor)

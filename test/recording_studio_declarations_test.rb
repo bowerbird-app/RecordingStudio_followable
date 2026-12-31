@@ -12,6 +12,7 @@ class RecordingStudioDeclarationsTest < ActiveSupport::TestCase
       user.password = "Password"
       user.password_confirmation = "Password"
     end
+    Current.actor.confirm_for_password_sign_in!
   end
 
   test "dummy recordable declarations validate and expose parent/root introspection" do
