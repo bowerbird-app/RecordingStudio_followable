@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioFollowableTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.21.0", ::RecordingStudioFollowable::VERSION
+    assert_equal "0.22.0", ::RecordingStudioFollowable::VERSION
   end
 
   def test_engine_exists
@@ -47,33 +47,34 @@ class RecordingStudioFollowableTest < Minitest::Test
   def test_dummy_gemfile_pins_verified_core_7_github_tags
     gemfile = File.read(File.expand_path("dummy/Gemfile", __dir__))
 
-    assert_gem_pin gemfile, "recording_studio", "~> 7.12", "bowerbird-app/RecordingStudio", "v7.12.0"
+    assert_gem_pin gemfile, "recording_studio", "~> 7.12", "bowerbird-app/RecordingStudio", "v7.17.0"
     assert_gem_pin gemfile, "recording_studio_accessible", "~> 0.58",
-                   "bowerbird-app/RecordingStudio_accessible", "v0.58.0"
-    assert_gem_pin gemfile, "recording_studio_trashable", "~> 1.3", "bowerbird-app/RecordingStudio_trashable", "v1.3.0"
+                   "bowerbird-app/RecordingStudio_accessible", "v0.71.0"
+    assert_gem_pin gemfile, "recording_studio_trashable", "~> 1.3", "bowerbird-app/RecordingStudio_trashable", "v1.4.0"
     assert_gem_pin gemfile, "recording_studio_notifications", "~> 0.25",
-                   "bowerbird-app/RecordingStudio_notifications", "v0.25.0"
+                   "bowerbird-app/RecordingStudio_notifications", "v0.33.0"
     assert_gem_pin gemfile, "recording_studio_root_switchable", "~> 0.17",
-                   "bowerbird-app/RecordingStudio_root_switchable", "v0.17.0"
-    assert_gem_pin gemfile, "recording_studio_metrics", "~> 0.10", "bowerbird-app/RecordingStudio_metrics", "v0.10.0"
-    assert_gem_pin gemfile, "recording_studio_logs", "~> 0.9", "bowerbird-app/RecordingStudio_logs", "v0.9.0"
-    assert_gem_pin gemfile, "recording_studio_cache", "~> 0.10", "bowerbird-app/RecordingStudio_cache", "v0.10.0"
+                   "bowerbird-app/RecordingStudio_root_switchable", "v0.23.0"
+    assert_gem_pin gemfile, "recording_studio_metrics", "~> 0.10", "bowerbird-app/RecordingStudio_metrics", "v0.12.0"
+    assert_gem_pin gemfile, "recording_studio_logs", "~> 0.9", "bowerbird-app/RecordingStudio_logs", "v0.10.0"
+    assert_gem_pin gemfile, "recording_studio_cache", "~> 0.10", "bowerbird-app/RecordingStudio_cache", "v0.11.0"
     assert_gem_pin gemfile, "recording_studio_publishable", "~> 1.18",
-                   "bowerbird-app/RecordingStudio_publishable", "v1.18.0"
-    assert_gem_pin gemfile, "recording_studio_icons", "~> 0.5", "bowerbird-app/RecordingStudio_icons", "v0.5.0"
-    assert_gem_pin gemfile, "recording_studio_moveable", "~> 6.1", "bowerbird-app/RecordingStudio_moveable", "v6.1.0"
+                   "bowerbird-app/RecordingStudio_publishable", "v1.19.0"
+    assert_gem_pin gemfile, "recording_studio_icons", "~> 0.5", "bowerbird-app/RecordingStudio_icons", "v0.6.0"
+    assert_gem_pin gemfile, "recording_studio_moveable", "~> 6.1", "bowerbird-app/RecordingStudio_moveable", "v6.2.0"
     assert_gem_pin gemfile, "recording_studio_attachable", "~> 0.34",
-                   "bowerbird-app/RecordingStudio_attachable", "v0.34.0"
-    assert_gem_pin gemfile, "recording_studio_api", "~> 1.31", "bowerbird-app/RecordingStudio_api", "v1.31.0"
-    assert_gem_pin gemfile, "recording_studio_mcp", "~> 0.45.2", "bowerbird-app/RecordingStudio_MCP", "v0.45.2"
-    assert_includes gemfile,
-                    'gem "recording_studio_oauth", github: "bowerbird-app/RecordingStudio_Oauth", tag: "v0.25.1"'
-    site_settings = 'gem "recording_studio_site_settings", ' \
-                    'github: "bowerbird-app/RecordingStudio_site_settings", tag: "v0.6.0"'
-    assert_includes gemfile, site_settings
-    assert_gem_pin gemfile, "recording_studio_admin", "~> 2.20", "bowerbird-app/RecordingStudio_admin", "v2.20.0"
-    assert_gem_pin gemfile, "recording_studio_user", "~> 0.41", "bowerbird-app/RecordingStudio_users", "v0.41.0"
-    assert_gem_pin gemfile, "flat_pack", "~> 0.5", "bowerbird-app/flatpack", "v0.5.23"
+                   "bowerbird-app/RecordingStudio_attachable", "v0.50.0"
+    assert_gem_pin gemfile, "recording_studio_api", "~> 1.31", "bowerbird-app/RecordingStudio_api", "v1.34.0"
+    assert_gem_pin gemfile, "recording_studio_mcp", "~> 0.58", "bowerbird-app/RecordingStudio_MCP", "v0.58.0"
+    assert_gem_pin gemfile, "recording_studio_oauth", "~> 0.30",
+                   "bowerbird-app/RecordingStudio_Oauth", "v0.30.0"
+    assert_gem_pin gemfile, "recording_studio_site_settings", "~> 0.7",
+                   "bowerbird-app/RecordingStudio_site_settings", "v0.7.1"
+    assert_gem_pin gemfile, "recording_studio_admin", "~> 2.20", "bowerbird-app/RecordingStudio_admin", "v2.35.0"
+    assert_gem_pin gemfile, "recording_studio_orderable", "~> 0.13",
+                   "bowerbird-app/RecordingStudio_orderable", "v0.13.0"
+    assert_gem_pin gemfile, "recording_studio_user", "~> 0.41", "bowerbird-app/RecordingStudio_users", "v0.59.0"
+    assert_gem_pin gemfile, "flat_pack", "~> 0.5", "bowerbird-app/flatpack", "v0.5.42"
     assert_includes gemfile, 'gem "rack-protection", ">= 4.2.2"'
     refute_includes gemfile, 'branch: "main"'
     refute_match(/ref:\s*"/, gemfile)
@@ -82,22 +83,30 @@ class RecordingStudioFollowableTest < Minitest::Test
     refute_includes gemfile, "allow_unauthorized_writes"
 
     root_gemfile = File.read(File.expand_path("../Gemfile", __dir__))
-    assert_gem_pin root_gemfile, "recording_studio", "~> 7.12", "bowerbird-app/RecordingStudio", "v7.12.0"
+    assert_gem_pin root_gemfile, "recording_studio", "~> 7.12", "bowerbird-app/RecordingStudio", "v7.17.0"
     assert_gem_pin root_gemfile, "recording_studio_accessible", "~> 0.58",
-                   "bowerbird-app/RecordingStudio_accessible", "v0.58.0"
-    assert_gem_pin root_gemfile, "recording_studio_api", "~> 1.31", "bowerbird-app/RecordingStudio_api", "v1.31.0"
-    assert_gem_pin root_gemfile, "recording_studio_mcp", "~> 0.45.2", "bowerbird-app/RecordingStudio_MCP", "v0.45.2"
-    assert_gem_pin root_gemfile, "recording_studio_icons", "~> 0.5", "bowerbird-app/RecordingStudio_icons", "v0.5.0"
-    assert_gem_pin root_gemfile, "recording_studio_logs", "~> 0.9", "bowerbird-app/RecordingStudio_logs", "v0.9.0"
+                   "bowerbird-app/RecordingStudio_accessible", "v0.71.0"
+    assert_gem_pin root_gemfile, "recording_studio_api", "~> 1.31", "bowerbird-app/RecordingStudio_api", "v1.34.0"
+    assert_gem_pin root_gemfile, "recording_studio_mcp", "~> 0.58", "bowerbird-app/RecordingStudio_MCP", "v0.58.0"
+    assert_gem_pin root_gemfile, "recording_studio_icons", "~> 0.5", "bowerbird-app/RecordingStudio_icons", "v0.6.0"
+    assert_gem_pin root_gemfile, "recording_studio_logs", "~> 0.9", "bowerbird-app/RecordingStudio_logs", "v0.10.0"
     assert_gem_pin root_gemfile, "recording_studio_metrics", "~> 0.10",
-                   "bowerbird-app/RecordingStudio_metrics", "v0.10.0"
+                   "bowerbird-app/RecordingStudio_metrics", "v0.12.0"
     assert_gem_pin root_gemfile, "recording_studio_moveable", "~> 6.1",
-                   "bowerbird-app/RecordingStudio_moveable", "v6.1.0"
+                   "bowerbird-app/RecordingStudio_moveable", "v6.2.0"
     assert_gem_pin root_gemfile, "recording_studio_notifications", "~> 0.25",
-                   "bowerbird-app/RecordingStudio_notifications", "v0.25.0"
+                   "bowerbird-app/RecordingStudio_notifications", "v0.33.0"
     assert_gem_pin root_gemfile, "recording_studio_trashable", "~> 1.3",
-                   "bowerbird-app/RecordingStudio_trashable", "v1.3.0"
-    assert_gem_pin root_gemfile, "flat_pack", "~> 0.5", "bowerbird-app/flatpack", "v0.5.23"
+                   "bowerbird-app/RecordingStudio_trashable", "v1.4.0"
+    assert_gem_pin root_gemfile, "recording_studio_oauth", "~> 0.30",
+                   "bowerbird-app/RecordingStudio_Oauth", "v0.30.0"
+    assert_gem_pin root_gemfile, "recording_studio_site_settings", "~> 0.7",
+                   "bowerbird-app/RecordingStudio_site_settings", "v0.7.1"
+    assert_gem_pin root_gemfile, "recording_studio_admin", "~> 2.20",
+                   "bowerbird-app/RecordingStudio_admin", "v2.35.0"
+    assert_gem_pin root_gemfile, "recording_studio_orderable", "~> 0.13",
+                   "bowerbird-app/RecordingStudio_orderable", "v0.13.0"
+    assert_gem_pin root_gemfile, "flat_pack", "~> 0.5", "bowerbird-app/flatpack", "v0.5.42"
     refute_includes root_gemfile, 'branch: "main"'
     refute_match(/ref:\s*"/, root_gemfile)
   end
@@ -379,7 +388,7 @@ class RecordingStudioFollowableTest < Minitest::Test
     )
     table = schema[/create_table "recording_studio_notifications_notifications".*?^  end/m]
 
-    assert_includes schema, "2026_12_03_010000"
+    assert_includes schema, "2026_12_31_100019"
     assert_includes table, 't.string "title_key", null: false'
     assert_includes table, 't.string "body_key"'
     assert_includes table, 't.jsonb "params", default: {}, null: false'

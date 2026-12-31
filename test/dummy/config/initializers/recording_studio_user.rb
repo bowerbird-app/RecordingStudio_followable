@@ -49,8 +49,8 @@ end
 
 RecordingStudioUser.configure do |config|
   config.otp_enabled = true
-  config.otp_registration_channels = %i[email]
-  config.otp_login_channels = %i[email]
+  config.otp_login_enabled = true
+  config.otp_registration_enabled = true
   config.minimum_password_length = 6
 end
 
